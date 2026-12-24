@@ -1,0 +1,38 @@
+{
+ "experiment": "dataset_0/d3_east/Z/r07",
+ "prior": "simplex_decoder_with_frequency_calibrated_prior",
+ "shots": 200,
+ "eps": 0.2,
+ "nodes": 200,
+ "detectors": 42,
+ "mechanisms": 1005,
+ "largest_mechanism": 6,
+ "verdicts": {
+  "holds": 109,
+  "refuted": 91
+ },
+ "one_leaf": 100,
+ "trees": 9,
+ "leaves": {
+  "median": 3.0,
+  "p90": 14.400000000000006,
+  "max": 40.0
+ },
+ "check_ms": {
+  "median": 0.450593,
+  "p90": 0.9603013999999999,
+  "max": 16.609379
+ },
+ "generate_ms": {
+  "median": 328.72605323791504,
+  "p90": 11412.741732597351,
+  "max": 194714.98370170593
+ },
+ "seconds_generate": 1047.4,
+ "kilobytes": {
+  "median": 0.634,
+  "p90": 1.3052,
+  "max": 26.567
+ },
+ "refuted_unrounded": 91
+}

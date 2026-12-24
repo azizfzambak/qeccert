@@ -1,4 +1,6 @@
 import QecCert.PathExec
+import QecCert.ConeExec
+import QecCert.HybridExec
 
 /-!
 # Interchange format, version 1 (parser)
@@ -192,5 +194,87 @@ def parsePath (twist : List (Nat × List Nat)) (ls : List String) : Parse PathCe
       match trees with
       | [t] => return .constant t
       | _ => throw "bad tree"
+
+def pairs : List Nat → Parse (List (Nat × Nat))
+  | [] => .ok []
+  | [_] => .error "odd number of entries"
+  | a :: b :: l => return (a, b) :: (← pairs l)
+
+/-- A rerouting leaf: a list `v₁ j₁ v₂ j₂ …` of vertices and mechanisms, then a list with one number per vertex, each with its length. -/
+def parseReroute (l : List Nat) : Parse Reroute := do
+  let (t, r) ← counted l
+  return { tree := ← pairs t, pot := ← countedAll r }
+
+/-- Branch certificate for a box: the margin and the tree in postfix order. A line `w` is a leaf, followed by one line `o` per
+observable; a line `d` is a leaf at which every mechanism is decided; a line `b j` joins the last two trees, the first for outside
+faults that use mechanism `j`, the second for those that do not. -/
+def parseBranch (twist : List (Nat × List Nat)) (gap : String) (ls : List String) : Parse (Nat × HTree) := do
+  let g ← nat? gap
+  let trees : List HTree ← ls.foldlM (init := []) fun st l => do
+    match ← segments l.toUTF8, st with
+    | [('w', r)], st => return .tree (.leaf (← countedAll r) []) :: st
+    | [('d', r)], st => return .tree (.done (← countedAll r)) :: st
+    | [('r', r)], st => return .reroute (← parseReroute r) :: st
+    | [('b', [j])], .tree u :: .tree t :: st => return .tree (.split j t u) :: st
+    | [('b', [j])], u :: t :: st => return .split j t u :: st
+    | ('o', []) :: r, .tree (.leaf W P) :: st => return .tree (.leaf W (P ++ [← parsePacking twist r])) :: st
+    | _, _ => throw "bad tree"
+  match trees with
+  | [t] => return (g, t)
+  | _ => throw "bad tree"
+
+/-- `n` witnesses, each `multiplicity len j₁ … j_len`. -/
+def mixItems : Nat → List Nat → Parse (List (Nat × List Nat))
+  | 0, [] => .ok []
+  | 0, _ => .error "trailing numbers"
+  | _ + 1, [] => .error "truncated mix"
+  | n + 1, a :: l => do
+    let (w, r) ← counted l
+    return (a, w) :: (← mixItems n r)
+
+def parseMix : List Nat → Parse (List (Nat × List Nat))
+  | [] => .error "missing length"
+  | n :: l => mixItems n l
+
+inductive ConeCert where
+  | nothing
+  /-- the decision holds everywhere -/
+  | holds (t : CTree)
+  /-- it fails at `∑ c t * gens t`; `F` is a fault outside the predicted class -/
+  | fails (c F : List Nat) (t : CTree)
+
+/-- Tree over a set given by generators, in postfix order: a line `m` is a leaf with its mix, followed for every generator by a line `g`
+and one line `o` per observable; `d` and `b` as for a box, `d` with a mix. -/
+def parseCTree (twist : List (Nat × List Nat)) (ls : List String) : Parse CTree := do
+  let trees : List CTree ← ls.foldlM (init := []) fun st l => do
+    match ← segments l.toUTF8, st with
+    | [('m', r)], st => return .leaf (← parseMix r) [] :: st
+    | [('d', r)], st => return .done (← parseMix r) :: st
+    | [('b', [j])], u :: t :: st => return .split j t u :: st
+    | [('g', [])], .leaf W P :: st => return .leaf W (P ++ [[]]) :: st
+    | ('o', []) :: r, .leaf W P :: st =>
+      match P.reverse with
+      | p :: P' => return .leaf W (P'.reverse ++ [p ++ [← parsePacking twist r]]) :: st
+      | [] => throw "bad tree"
+    | _, _ => throw "bad tree"
+  match trees with
+  | [t] => return t
+  | _ => throw "bad tree"
+
+/-- Certificate for a set given by generators: nothing, a tree, or `at c₁ … c_K`, a line `c` with a fault, and a tree. -/
+def parseCone (twist : List (Nat × List Nat)) (ls : List String) : Parse ConeCert := do
+  match ls with
+  | [] => return .nothing
+  | first :: rest =>
+    match first.splitOn " " with
+    | "at" :: r =>
+      let c ← nats r
+      match rest with
+      | [] => throw "missing part"
+      | l :: rest =>
+        match ← segments l.toUTF8 with
+        | [('c', F)] => return .fails c (← countedAll F) (← parseCTree twist rest)
+        | _ => throw "unknown part"
+    | _ => return .holds (← parseCTree twist ls)
 
 end QecCert

@@ -1,0 +1,52 @@
+{
+ "shots": 200,
+ "nodes": 2000,
+ "detectors": 4320,
+ "mechanisms": 21478,
+ "grouping": "kind",
+ "factor": 0.8212463078922897,
+ "group_sizes": [
+  7772,
+  4248,
+  9458
+ ],
+ "models": 8,
+ "verdicts": {
+  "holds": 155,
+  "fails": 45
+ },
+ "one_witness": 79,
+ "one_mix": 30,
+ "trees": 46,
+ "largest_mix": 4,
+ "most_leaves": 75,
+ "kilobytes": {
+  "median": 76.998,
+  "p90": 618.7197999999996,
+  "max": 4959.267
+ },
+ "check_ms": {
+  "median": 55.360733,
+  "p90": 536.4966371999997,
+  "max": 4115.724687
+ },
+ "generate_ms": {
+  "median": 41.206868,
+  "p90": 860.8119353999998,
+  "max": 6346.006747
+ },
+ "generate_ms_fails": {
+  "median": 7.288078,
+  "p90": 12.1408112,
+  "max": 64.714592
+ },
+ "seconds_generate_check": [
+  55.4,
+  96.2
+ ],
+ "unrounded": {
+  "holds": 153,
+  "fails": 45
+ },
+ "by_shot": "hhhhfhfhfhhhhhfhhhhhhfhhhfhhhhfhfhfhhhhhhfhhhhhhhfhffhfffhhhhhhhfhhhhhhhhfhhhhhfhhffhfhhhhhhhhhhhhhhffhhhffhhhhhhhfhhhhfhhfhhhhhhhhhfhhhfhhhhhfhhhhhhhhhhhfhhhhhffhhfhhhfhfhhfhhhhhhfhhhhhfhhffhhffhhhhh"
+}

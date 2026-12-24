@@ -17,4 +17,8 @@ setup:
 test: all
 	$(PY) -m pytest -q tests
 
-.PHONY: all pm_duals setup test
+# everything that needs no hardware data: proofs, tests, small cases, tables and numbers of the papers
+verify:
+	$(PY) scripts/verify.py
+
+.PHONY: all pm_duals setup test verify

@@ -140,3 +140,46 @@ The file format stores `2 ⌊u / step⌋`, so `δ = step / 2` and `ε = step`.
 These checks were designed and run by the same AI system that wrote the definitions. They reduce the risk of a slip. They do not
 replace an independent reader. Anyone who can read the tables above can check them against the two short Lean files; reports of
 discrepancies are welcome.
+
+## Decision regions and branch certificates: `Regions.lean` and `Branch.lean`
+
+- `Holds D fired pred u`: for the weights `u`, some margin `v > 0` exists such that every explanation outside the predicted class is
+  heavier by `v` than some explanation inside. `holds_iff_lightest`: the same as "every lightest explanation is in the class".
+- `HoldsOn … U`, `FailsIn … U`: holds for every member of `U`; some member has a lightest explanation outside the class. Exactly one of
+  the two is true (`failsIn_iff_not_holdsOn`). A tie counts as failing.
+- `box_margin_exact`: the margin over a box can be computed fault by fault: `F` outside against `W` inside is worth `cornerVal`, the lower
+  weights of `F` without `W` minus the upper weights of `W` without `F`.
+- `branch_iff`: **soundness and completeness.** For `gap > 0`, a tree with that gap is accepted by `branchVerdict` if and only if the margin
+  is at least `gap` everywhere in the box. It says nothing about the size of the tree.
+- `BranchExample.lean`: a box with six mechanisms in which the decision holds, two leaves prove it, and no single fault does.
+
+## Sets of models: `Cone.lean`
+
+- `genSet`: all real combinations `∑ c g` with `c ≥ 0` and `c g > 0` for some point `g`. It contains every positive multiple of its members,
+  which changes no decision. By the theorem of Minkowski and Weyl every rational polyhedron of nonnegative weights is of this form up to
+  such multiples; that step is not formalised.
+- `cone_holds_iff`: the decision holds on the whole set if and only if `coneVerdict` accepts some tree.
+- `FailsStrictlyIn`: at some member an explanation outside the class is lighter than all inside. `cone_fails_iff`: this is so if and only if
+  `coneRefutes` accepts some refutation; the refuting model can always be taken with whole coefficients. `box_fails_iff`: the same for a box.
+- `cone_trichotomy`: the decision holds on the set, or fails strictly in it, or the best that the outside achieves is an exact tie. Only the
+  tie has no certificate of either kind.
+- `cell_cover_iff`: `polytope V` is the convex hull of the rational points `V`, for weights in any ordered field. If the predicted class explains
+  the shot, the decision holds on it exactly when it is the union of finitely many such polytopes, each with one fault of the class that wins at
+  all listed points by at least some rational `η > 0`.
+- `cell_certificates_iff`: the same with accepted certificates. `VertexCert` says that `q * v` is whole, that the checker accepts the tree for the
+  box that contains only this model, with margin 1, and that the named fault is the witness at every leaf.
+- `margin_chain`: best single witness, one witness per competitor, true margin, in this order.
+- `LowerBound.branch_exponential`: for every `k` a box with `2 k + 2` mechanisms and one fired detector, in which the decision holds with
+  margin 4 and every accepted tree has at least `2 ^ k` leaves.
+- `FanoExample.no_single_leaf`: a fixed model with hyperedges in which a tree with two leaves proves the decision and no tree with one leaf is accepted,
+  whatever its witness, packing and gap, and by whatever factor the weights are multiplied.
+- `ConeExample.pairwise_falls_behind`: on a segment of models one witness per competitor is worth -2, the true margin is 1.
+
+## Rerouting leaves: `Hybrid.lean` and `ChainShort.lean`
+
+- `reroute_sound`: if `checkReroute` accepts, every fault outside the class that uses all of `A` and none of `R` is beaten by `gap` at its own corner by some
+  fault of the class. The certificate does not name that fault; it is the outside fault with its way to the wrong boundary exchanged for a known path.
+- `hybrid_iff`: a tree with leaves of both kinds is accepted for some certificate exactly when the margin is at least `gap` in the box; `hybrid_holdsOn`
+  is the statement for users.
+- `exponential_gap`: on the family of `branch_exponential`, trees without rerouting need `2 ^ k` leaves; one rerouting leaf is enough.
+- Not in Lean: that one rerouting leaf always exists if one detector has fired and the decision holds. The paper proves it, and it was tested.

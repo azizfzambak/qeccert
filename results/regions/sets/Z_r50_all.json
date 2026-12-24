@@ -1,0 +1,50 @@
+{
+ "shots": 1000,
+ "nodes": 2000,
+ "detectors": 2400,
+ "mechanisms": 11878,
+ "grouping": "all",
+ "factor": 0.8212463078922897,
+ "group_sizes": [
+  11878
+ ],
+ "models": 2,
+ "verdicts": {
+  "holds": 932,
+  "fails": 68
+ },
+ "one_witness": 809,
+ "one_mix": 87,
+ "trees": 36,
+ "largest_mix": 2,
+ "most_leaves": 15,
+ "kilobytes": {
+  "median": 10.9985,
+  "p90": 15.164199999999997,
+  "max": 166.398
+ },
+ "check_ms": {
+  "median": 7.0075045,
+  "p90": 10.9126763,
+  "max": 177.365696
+ },
+ "generate_ms": {
+  "median": 3.658312,
+  "p90": 7.155793099999999,
+  "max": 505.108913
+ },
+ "generate_ms_fails": {
+  "median": 1.6094979999999999,
+  "p90": 2.9185091000000085,
+  "max": 58.104848
+ },
+ "seconds_generate_check": [
+  10.5,
+  34.5
+ ],
+ "unrounded": {
+  "holds": 930,
+  "fails": 68
+ },
+ "by_shot": "hhhhhhhhhfhhfhhhhhhhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhhhhfhhhhhhhfhhhhhhhhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhhhhhhhhhhhhfhhfhhhhhhhhhhhfhhhhhhhhhfhhfhhhhhhhhhhhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhhhhhhhhhhhhhfhhhhhhhhfhhfhhhhhhhhhfhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhfhhhhhhhhhhhffffhhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfhhhhhhhhfhhfhhhhhhhhhhhhhhhhhhhhhhhhhhfhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfhhhhhhhfhfhhfhhhfhhhhhhhhhhhhhhhfhhhfhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhhhhhhhhhfhhhhhhhhfhhhhhhhhhhhhhhhhhhhhfhhhhhhhhhhhhhhhhfhhhhhhhhhhhfhhhhfhhfhhhhhhhfhhhhhhfhhhhhhhhhhhfhhhhhhhhfhhhhhhhfhhhhhhhhfhhfhhhhhhhhhhhhfhhhhhhhfhhhhfhhhhhhhhhhhhhhhfhhfhhhhhhhhhhhhfhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfhhhfhhhhhhhhhhhhfhhhhhhhhhhhffhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhfhhhhhfhhhhhhhhhh"
+}

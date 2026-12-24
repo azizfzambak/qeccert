@@ -1,0 +1,85 @@
+{
+ "audit one 4 6": [
+  "one size 4 intervals 6: 299130 hold, 336246 do not hold, no disagreement"
+ ],
+ "audit one 5 4": [
+  "one size 5 intervals 4: 369891 hold, 851868 do not hold, no disagreement"
+ ],
+ "audit one 6 3": [
+  "one size 6 intervals 3: 495322 hold, 1452470 do not hold, no disagreement"
+ ],
+ "audit arc 4 6": [
+  "arc size 4 intervals 6: 104341 hold, 437501 do not hold, no disagreement"
+ ],
+ "audit arc 5 2": [
+  "arc size 5 intervals 2: 0 hold, 243734 do not hold, no disagreement"
+ ],
+ "audit arc 5 3": [
+  "arc size 5 intervals 3: 713930 hold, 3843106 do not hold, no disagreement"
+ ],
+ "few": [
+  "few: 150 decisions that hold, all trees with 2^k leaves accepted; 156 leaves that no outside fault reaches"
+ ],
+ "bends": [
+  "bends: 150 functions, 921 pairs of pieces, a common leaf only for pieces at distance at most 1"
+ ],
+ "planar": [
+  "planar: 400 networks"
+ ],
+ "critical arc": [
+  "cases 1095 possibly critical 618"
+ ],
+ "critical arc at the boundary": [
+  "two fired detectors: agree, [holds, fails] = [381, 319]",
+  "one fired detector: agree, [holds, fails] = [1117, 1883]"
+ ],
+ "one detector": [
+  "cases 1500, holds 462, fails or ties 1038, altered certificates refused 7359"
+ ],
+ "rerouting chain": [
+  "1 mechanisms 4 bytes 30 correct 8",
+  "2 mechanisms 6 bytes 38 correct 8",
+  "3 mechanisms 8 bytes 47 correct 8",
+  "4 mechanisms 10 bytes 55 correct 8",
+  "5 mechanisms 12 bytes 65 correct 8",
+  "6 mechanisms 14 bytes 74 correct 8",
+  "7 mechanisms 16 bytes 84 correct 8",
+  "8 mechanisms 18 bytes 93 correct 8",
+  "9 mechanisms 20 bytes 103 correct 8",
+  "10 mechanisms 22 bytes 113 correct 8",
+  "11 mechanisms 24 bytes 123 correct 8",
+  "12 mechanisms 26 bytes 133 correct 8",
+  "13 mechanisms 28 bytes 157 correct 8",
+  "14 mechanisms 30 bytes 168 correct 8",
+  "15 mechanisms 32 bytes 179 correct 8",
+  "16 mechanisms 34 bytes 190 correct 8"
+ ],
+ "tree chain": [
+  "1 mechanisms 4 leaves 2 bytes 317 correct 8",
+  "2 mechanisms 6 leaves 4 bytes 428 correct 8",
+  "3 mechanisms 8 leaves 8 bytes 678 correct 8",
+  "4 mechanisms 10 leaves 16 bytes 1234 correct 8",
+  "5 mechanisms 12 leaves 32 bytes 2482 correct 8",
+  "6 mechanisms 14 leaves 64 bytes 5252 correct 8",
+  "7 mechanisms 16 leaves 128 bytes 11272 correct 8",
+  "8 mechanisms 18 leaves 256 bytes 24274 correct 8",
+  "9 mechanisms 20 leaves 512 bytes 53215 correct 8",
+  "10 mechanisms 22 leaves 1024 bytes 114934 correct 8",
+  "changes 1 leaves 2 bound 1 holds",
+  "changes 4 leaves 9 bound 2 holds",
+  "changes 7 leaves 36 bound 3 holds",
+  "changes 10 leaves 121 bound 4 holds",
+  "changes 13 leaves 389 bound 5 holds",
+  "changes 16 leaves 1252 bound 6 holds",
+  "changes 19 leaves 4051 bound 7 holds",
+  "changes 22 leaves 13044 bound 8 holds",
+  "changes 25 leaves 0 bound 9 undecided",
+  "changes 28 leaves 0 bound 10 undecided"
+ ],
+ "generator on boxes": [
+  "{('correct', 'correct', False): 1043, ('wrong', 'wrong', False): 1035, ('refutable', 'refutable', False): 576, ('undecided', 'undecided', False): 48, ('correct', 'correct', True): 61, ('wrong', 'refutable', False): 69}"
+ ],
+ "generator on sets": [
+  "{('holds', 'holds'): 1326, ('fails', 'fails'): 2068, ('tie', 'undecided'): 94} mixes 72 trees 41"
+ ]
+}

@@ -7,7 +7,7 @@ authors:
     given-names: Aziz F.
     affiliation: Middle East Technical University
     orcid: "https://orcid.org/0000-0003-2905-1218"
-version: 0.4.2
+version: 0.5.0
 license: Apache-2.0
 repository-code: "https://github.com/azizfzambak/qeccert"
 preferred-citation:
@@ -21,3 +21,14 @@ preferred-citation:
   journal: Zenodo
   year: 2026
   doi: 10.5281/zenodo.25614010
+references:
+  - type: article
+    title: "Certified decision regions: sound and complete certificates for logical-class decisions under uncertain error models"
+    authors:
+      - family-names: Zambak
+        given-names: Aziz F.
+        affiliation: Middle East Technical University
+        orcid: "https://orcid.org/0000-0003-2905-1218"
+    journal: Zenodo
+    year: 2026
+    doi: 10.5281/zenodo.25614371

@@ -5,7 +5,7 @@
     {"name": "Zambak, Aziz F.", "affiliation": "Middle East Technical University", "orcid": "0000-0003-2905-1218"}
   ],
   "upload_type": "software",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "license": "apache-2.0",
   "keywords": ["quantum error correction", "surface code", "certifying algorithms", "formal verification", "Lean 4", "decoder", "complementary gap", "robust decoding", "T-join"]
 }

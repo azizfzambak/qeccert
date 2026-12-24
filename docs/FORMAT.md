@@ -113,6 +113,32 @@ GAP is in stored units and refers to weightings in the box, real ones included. 
 down and upper ones up. So `correct` and `wrong` hold for the unrounded intervals without a further condition. `refutable` names a model
 in the stored box, which can be slightly larger than the unrounded one. If it sticks out by at most E units at each end, GAP > E * (number of
 mechanisms) guarantees a refuting model within the unrounded intervals (`robust_refutable_within`); the scripts in `python/` require this.
+`branch.py` and `hyper_branch.py` count all `refutable` verdicts and report how many pass this test or a finer one (`refuted_unrounded`).
+A refutation in this format has a single packing. `boxRefutes`, which allows a tree, is proven in Lean but cannot be used from files.
+
+A shot of a robust file may carry a branch certificate instead. It proves `correct GAP` with several faults `w`, each for a part of the
+faults outside the predicted class. The first line is `branch GAP`, then a tree follows in postfix order:
+
+```
+w LIST(mechanisms)      a leaf: a fault in the predicted class
+o PACKING               packing for the last leaf, one line per observable
+d LIST(mechanisms)      a leaf at which every mechanism is decided; the fault is ignored if nothing is left to beat
+r 2N (V J)*N K P*K      a rerouting leaf, see below
+b J                     joins the last two trees: the first is for outside faults that use mechanism J, the second for all others
+```
+
+At a leaf, let `A` be the mechanisms decided as used on the way down and `R` those decided as unused. The packing is checked for the
+syndrome and prediction that remain after `A` has acted. Mechanisms in `A` and `R` have a practically unlimited weight there, the others
+the weight `UPPER` on `w` and `LOWER` elsewhere. With the value `V` of the packing (the smallest over the observables) the leaf is valid if
+weight(`w`) + GAP <= weight(`A`) + V. An invalid tree is rejected.
+
+A rerouting leaf needs one observable and mechanisms that touch at most two of the rows. Vertex `M` (the number of detectors) is the boundary whose
+mechanisms flip the observable, vertex `M + 1` the other one. The pairs `V J` lead from vertex `V` over mechanism `J` on towards the boundary where the
+parity of the outside fault is right, nearest vertices first; they give upper bounds on the distance to it, with the weight `LOWER` on `A` and `UPPER` elsewhere.
+The K = M + 2 numbers `P` bound from below what an outside fault has spent when it reaches a vertex from the other boundary, whose number is 0. A vertex is
+*crossed* if its upper bound plus GAP is at most its `P`. The leaf is valid if the good boundary and every fired detector are crossed, and if along every
+mechanism outside `R`, starting at a vertex that is not crossed, `P` grows by at most `LOWER`. Example, one fired detector 0 with a mechanism of weight
+2 to the good boundary (mechanism 0) and one of weight 10 to the other (mechanism 1): `branch 8` and `r 2 0 0 3 10 0 10`.
 
 ## Verdicts along a path: `--path=E`
 
@@ -136,6 +162,36 @@ INDEX refutable P Q     for P * A + Q * B no lightest fault is in the predicted 
 INDEX undecided         no certificate
 INDEX rejected
 ```
+
+## Verdicts for a set of models: `--point=FILE`, `--direction=FILE`
+
+`qeccheck DEM SHOTS CERT --point=G1 --point=G2 --direction=G3 …` is about all models `c1 * G1 + c2 * G2 + …` with `c >= 0` and `c > 0` for at
+least one point. All files must list the mechanisms of `DEM` in the same order; the weights in `DEM` itself play no role. After the hash of the
+shots the certificate has one line `point SHA256` or `direction SHA256` for each file, in the order of the command line. The parts of a shot
+are empty, or a tree in postfix order:
+
+```
+m N (MULT LIST)*N       a new leaf: a mix of N faults in the predicted class with whole multiplicities
+g                       opens the packings for the next model; as many as there are models
+o PACKING               one line per observable, for the last g
+d N (MULT LIST)*N       a leaf at which every mechanism is decided
+b J                     joins the last two trees, as above
+```
+
+At a leaf, with `A`, `R` and the relaxed packing as for a box, every model must satisfy (sum of MULT * weight of the fault) + 1 <= (sum of
+MULT) * (weight(`A`) + V); for a direction the 1 is dropped. A refutation is `at c1 c2 …`, a line `c LIST` with a fault outside the
+predicted class, and a tree with the two sides exchanged for the single model `c1 * G1 + c2 * G2 + …`: the faults in the mixes lie outside the
+predicted class, and there is one packing, for the predicted class.
+
+```
+INDEX holds             in every model of the set all lightest faults are in the predicted class
+INDEX fails c1 c2 …     in this model of the set some fault outside is lighter than all faults in the predicted class
+INDEX undecided         no certificate
+INDEX rejected
+```
+
+These verdicts concern the whole weights in the files. Rounding is not covered by the theorems; `unrounded` in `python/span.py` tests on an accepted
+certificate whether its verdict survives it (argument in the second paper, section 8).
 
 ## Output and exit codes
 

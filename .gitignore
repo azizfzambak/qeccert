@@ -2,8 +2,9 @@
 certifier/certify
 __pycache__/
 .pytest_cache/
-paper/*.aux
-paper/*.log
-paper/*.out
+paper*/*.aux
+paper*/*.log
+paper*/*.out
 certifier/pm_duals
 build/
+*.exe

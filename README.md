@@ -22,6 +22,27 @@ contradicts it (`refutable`). Also proven in Lean, for the function that runs.
 **Path verdicts.** With `--path=2` the second file is the other end of a path: `constant` means that the decision is right for every model
 between the two, at any common scale; `refutable P Q` names a model in between where it is wrong. Also proven in Lean.
 
+## Objectives and results
+
+What the project set out to do, what came out, and on what the claim rests. "Lean" means a theorem about the function that runs.
+
+| Objective | Result | Rests on |
+|---|---|---|
+| Certify single decoder decisions with a small trusted checker | `correct`, `wrong`, `radius`, each proven for the given model | Lean: `Plain.correct`, `Plain.wrong`, `Plain.radius` |
+| Carry the verdicts to unrounded weights | condition `w + 2c < Γ` | Lean: `correct_real_doubled`, `wrong_real_doubled` |
+| Audit published predictions | mismatches found in the data sets of 2022 and of IBM Nighthawk, always relative to the model | certificates, raw results in `results/` |
+| Decisions that hold for a range of weights | one certificate for the whole box, sound | Lean: `robust_correct`, `robust_wrong`, `robust_refutable` |
+| A certificate for *every* decision that holds in a box | trees, sound and complete | Lean: `branch_iff` |
+| The same for sets that finitely many models generate | trees with mixes, sound and complete | Lean: `cone_holds_iff` |
+| Refute every decision that fails | complete refutations, only exact ties are left | Lean: `cone_fails_iff`, `box_fails_iff`, `cone_trichotomy` |
+| Finite description of a decision region | finite cover by rational cells, with certificates at the vertices | Lean: `cell_cover_iff`, `cell_certificates_iff` |
+| Know how hard this is | coNP-complete with two fired detectors, two shortest-path runs with one | paper proofs, exhaustive check of small cases |
+| Know how large trees get | `2^k` leaves for `2k + 2` mechanisms; superpolynomial for a path | Lean: `branch_exponential`; paper proof for the path |
+| Avoid the exponential size where the problem is easy | rerouting leaves: `3k + 5` numbers for the same family | Lean: `reroute_sound`, `exponential_gap`; that one leaf always suffices for one fired detector is a paper proof |
+| Settle real decisions of surface-code experiments | see `paper2/tab_box.tex` and `tab_span.tex`; some box decisions at 90 rounds stay open | certificates accepted by the checker |
+| Rerouting leaves on hardware shots | **not done**, these shots have many fired detectors | |
+| Independent audit of definitions and paper proofs | **not done** | |
+
 ## Build
 
 Needs [elan](https://github.com/leanprover/elan), a C++20 compiler and Python 3.11+.
@@ -30,13 +51,21 @@ Needs [elan](https://github.com/leanprover/elan), a C++20 compiler and Python 3.
 make setup    # Python packages and prebuilt Mathlib
 make          # proofs, checker, certificate generator
 make test
+make verify   # all of this and more with one report, see below
 make pm_duals # optional: certificates from PyMatching's own duals; fetches the sources of PyMatching 2.4.0 and Stim
 ```
 
-The workflow in `.github/` runs `make setup` and `make test` on Linux for every push. The tests that need `make pm_duals` are skipped there.
+The workflow in `.github/` runs `scripts/verify.py` on Linux and Windows for every push. On Windows the parts that need `make pm_duals` are skipped.
 
 All files are written with LF line ends and UTF-8 on every system, and the checker refuses CRLF with a message that says so. We tested this by
 giving Python the Windows defaults on Linux, not on a Windows machine.
+
+## Verify
+
+`python scripts/verify.py` (or `make verify`) needs no hardware data and takes a few minutes once Mathlib is there. It builds the proofs with their
+audit, runs all tests, repeats the small-case checks of the theory and compares them with `results/regions/theory.json`, writes every table and number of
+both papers again from the raw results and compares them with the committed ones, and checks that the Lean names quoted in the papers exist. It
+lists what it skipped, and why, and exits with 0 only if nothing failed. It does not repeat the experiments on hardware data; see "Reproduce" below.
 
 ## Use
 
@@ -72,10 +101,11 @@ hyperedges and several observables, not always tight).
 ```sh
 scripts/reproduce.sh results DATA       # several hours; every experiment is one line in this script
 scripts/reproduce_more.sh results DATA2 # about a day: 2024 data, ranges of models, other devices and codes; needs `make pm_duals`
-python paper/tables.py && cd paper && pdflatex main && pdflatex main
+scripts/reproduce_regions.sh results/regions DATA2 # several hours: second paper
+python paper/tables.py && cd paper && pdflatex main && pdflatex main    # same for paper2
 ```
 
-`paper/tables.py` stops if a result contradicts a statement in the text such as "all bounds were tight".
+`tables.py` stops if a result contradicts a statement in the text such as "all bounds were tight".
 
 ## Files
 
@@ -84,6 +114,9 @@ python paper/tables.py && cd paper && pdflatex main && pdflatex main
 - `lean/QecCert/Exec.lean`: the executable checker. `Refine.lean`, `Sound.lean`: refinement and soundness proofs.
 - `lean/QecCert/Real.lean`, `Quantize.lean`: from integer weights to real weights.
 - `lean/QecCert/RobustExec.lean`, `Robust.lean`: ranges of weights, executable part and proofs. `PathExec.lean`, `Path.lean`: paths of models.
+- `lean/QecCert/Regions.lean`, `BranchExec.lean`, `Branch.lean`, `BranchExample.lean`: decision regions and branch certificates (second paper, `paper2/`).
+- `lean/QecCert/Farkas.lean`, `ConeExec.lean`, `Cone.lean`, `ConeExample.lean`: sets that finitely many models generate, proof and refutation. `FanoExample.lean`: one fixed model that needs two leaves. `LowerBound.lean`: boxes that need exponentially large trees.
+  `HybridExec.lean`, `Hybrid.lean`, `ChainShort.lean`: rerouting leaves, and their linear size on the same boxes. `Cells.lean`: finite covers by rational cells and the chain of margins.
 - `lean/QecCert/Example.lean`: a worked example in the Lean kernel. `Audit.lean`: axiom and override audit, part of the build.
 - `lean/Main.lean`, `Format.lean`, `Sha256.lean`: command line, parser, hash (trusted, not verified).
 - `certifier/`: certificate generators in C++, untrusted.
@@ -91,9 +124,10 @@ python paper/tables.py && cd paper && pdflatex main && pdflatex main
 - `python/`: `pilot.py` (tightness, cost), `hardware.py`, `legacy_matching.py`, `faults.py` (faulty decoders), `independent.py` (integer
   programming, hyperedges), `fuzz.py`, `fuzz_ranges.py` (damaged files), `spec_check.py` (definitions), `kernel_diff.py` (kernel replay), `distance.py`,
   `google2024.py`, `postselect.py` (2024 data), `hardware2024.py`, `disputed.py`, `cross_check.py` (comparison with Fusion Blossom and between the generators), `nighthawk_extract.py`,
-  `hardware_other.py` (IBM Nighthawk), `robust.py`, `radius.py`, `path.py`, `ibm_repetition.py` (ranges of models), `hyper.py`, `hyper_audit.py`, `colour_recheck.py`, `multi.py` (beyond
+  `hardware_other.py` (IBM Nighthawk), `robust.py`, `radius.py`, `path.py`, `branch.py`, `reroute.py`, `span.py`, `hyper_branch.py`, `ibm_repetition.py` (ranges of models), `hyper.py`, `hyper_audit.py`, `colour_recheck.py`, `multi.py` (beyond
   matching), `pm_duals.py`, `collect.py`.
-- `results/`: raw results. `paper/`: the paper and the script that builds its tables.
+- `theory/`: small-case checks of the statements that are proven on paper. `scripts/verify.py`: everything in one command.
+- `results/`: raw results. `paper/`, `paper2/`: the papers and the scripts that build their tables.
 
 ## Limits
 
@@ -103,11 +137,13 @@ minimum-weight certificates, is discussed in the paper.
 
 This project was developed by Aziz F. Zambak together with Claude (Anthropic); see the disclosure in the paper.
 
-## Paper
+## Papers
 
-A. F. Zambak, *QecCert: machine-checked logical-class certificates for individual shots of matching decoders*, version 0.4.2, Zenodo (2026),
-[doi:10.5281/zenodo.25614010](https://doi.org/10.5281/zenodo.25614010). The PDF is also in `paper/main.pdf`.
+1. A. F. Zambak, *QecCert: machine-checked logical-class certificates for individual shots of matching decoders*, Zenodo (2026),
+   [doi:10.5281/zenodo.25614010](https://doi.org/10.5281/zenodo.25614010). PDF in `paper/main.pdf`, code of this paper: tag `v0.4.2`.
+2. A. F. Zambak, *Certified decision regions: sound and complete certificates for logical-class decisions under uncertain error models*,
+   Zenodo (2026), [doi:10.5281/zenodo.25614371](https://doi.org/10.5281/zenodo.25614371). PDF in `paper2/main.pdf`, code of this paper: tag `v0.5.0`.
 
 ## License
 
-Code: Apache License 2.0 (`LICENSE`). Paper (`paper/`): CC BY 4.0. The hardware data are not included.
+Code: Apache License 2.0 (`LICENSE`). Papers (`paper/`, `paper2/`): CC BY 4.0. The hardware data are not included.

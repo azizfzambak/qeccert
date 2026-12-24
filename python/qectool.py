@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import subprocess
+import sys
 from dataclasses import dataclass
 from decimal import ROUND_FLOOR, Decimal, getcontext
 from pathlib import Path
@@ -17,8 +18,9 @@ import stim
 
 getcontext().prec = 60
 ROOT = Path(__file__).resolve().parent.parent
-CHECK = ROOT / "lean/.lake/build/bin/qeccheck"
-CERTIFY = ROOT / "certifier/certify"
+EXE = ".exe" if sys.platform == "win32" else ""
+CHECK = ROOT / f"lean/.lake/build/bin/qeccheck{EXE}"
+CERTIFY = ROOT / f"certifier/certify{EXE}"
 
 
 @dataclass(frozen=True)
@@ -209,6 +211,19 @@ def sample(circuit: stim.Circuit, n: int, seed: int) -> tuple[np.ndarray, np.nda
 
 def verdicts(text: str) -> list[list[str]]:
     return [l.split()[1:] for l in text.splitlines() if l[0] != "#"]
+
+
+def packing_value(text: str) -> int:
+    """Sum of the multiplicities of a packing in any form of docs/FORMAT.md. If the checker accepted it, this is its value."""
+    t, i, total = text.split(), 0, 0
+    while i < len(t):
+        kind, count = t[i], int(t[i + 1])
+        i += 2
+        for _ in range(count):
+            i += kind == "T"
+            total += int(t[i])
+            i += 2 + int(t[i + 1])
+    return total
 
 
 def real_margin(ver: list[list[str]], step: str) -> np.ndarray:

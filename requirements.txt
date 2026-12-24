@@ -2,6 +2,7 @@ numpy==2.5.5
 PyMatching==2.4.0
 stim==1.16.0
 pytest
+networkx==3.7
 scipy==1.18.1
 highspy==1.16.1
 fusion-blossom==0.2.13

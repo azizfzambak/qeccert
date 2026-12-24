@@ -17,7 +17,7 @@ import pymatching
 
 import qectool as q
 
-TOOL = q.ROOT / "certifier/pm_duals"
+TOOL = q.ROOT / f"certifier/pm_duals{q.EXE}"
 
 
 def both(model, dets):
@@ -72,11 +72,22 @@ def certify(out, other):
     (out / "cert.txt").write_text("\n".join(["qeccert 1", f"dem {q.sha(out / 'model.dem')}", f"shots {q.sha(out / 'shots.txt')}", *head, *body, "end", ""]), encoding="utf-8", newline="\n")
 
 
-def certify_robust(out):
-    """Write out/cert.txt for the box between out/model.dem and out/upper.dem."""
-    subprocess.run([TOOL, "robust", out / "model.dem", out / "shots.txt", out / "upper.dem", out / "body.txt"], check=True)
+def certify_robust(out, nodes=0, look=8):
+    """Write out/cert.txt for the box between out/model.dem and out/upper.dem. Shots that one fault does not settle get a branch
+    certificate if a tree with at most `nodes` nodes is found. `look` candidates for a branch are tried one step ahead."""
+    subprocess.run([TOOL, "robust", out / "model.dem", out / "shots.txt", out / "upper.dem", out / "body.txt", str(nodes), str(look)], check=True)
     head = ["qeccert 1", *(f"{k} {q.sha(out / f)}" for k, f in (("dem", "model.dem"), ("shots", "shots.txt"), ("upper", "upper.dem"))), ""]
     (out / "cert.txt").write_text("\n".join(head) + (out / "body.txt").read_text(encoding="utf-8") + "end\n", encoding="utf-8", newline="\n")
+
+
+def certify_span(out, gens, nodes=1000):
+    """Write out/cert.txt for the set that `gens` generate, a list of (file name in `out`, is it a point)."""
+    kind = ["point" if p else "direction" for _, p in gens]
+    (out / "gens.txt").write_text("".join(f"{k} {out / f}\n" for k, (f, _) in zip(kind, gens)), encoding="utf-8", newline="\n")
+    subprocess.run([TOOL, "span", out / "model.dem", out / "shots.txt", out / "gens.txt", out / "body.txt", str(nodes)], check=True)
+    head = ["qeccert 1", f"dem {q.sha(out / 'model.dem')}", f"shots {q.sha(out / 'shots.txt')}", *(f"{k} {q.sha(out / f)}" for k, (f, _) in zip(kind, gens)), ""]
+    (out / "cert.txt").write_text("\n".join(head) + (out / "body.txt").read_text(encoding="utf-8") + "end\n", encoding="utf-8", newline="\n")
+    return [f"--{k}={out / f}" for k, (f, _) in zip(kind, gens)]
 
 
 def run(model, dets, step):

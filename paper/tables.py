@@ -1,11 +1,13 @@
-"""Write the paper's tables and numbers from results/ (run: python paper/tables.py).
+"""Write the paper's tables and numbers from results/ (run: python paper/tables.py [OUT_DIR]).
 
 Statements in the text that say "all", "every" or "none" are asserted here, so that new results cannot silently contradict them.
 """
 import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE
 R = HERE.parent / "results"
 load = lambda f: json.loads((R / f).read_text(encoding="utf-8"))
 sci = {0.0001: r"$10^{-4}$", 0.001: r"$10^{-3}$", 0.003: r"$3\cdot10^{-3}$"}
@@ -14,7 +16,7 @@ macro = {}
 
 
 def table(name, rows):
-    (HERE / f"tab_{name}.tex").write_text("".join(" & ".join(map(str, r)) + r" \\" + "\n" for r in rows), encoding="utf-8", newline="\n")
+    (OUT / f"tab_{name}.tex").write_text("".join(" & ".join(map(str, r)) + r" \\" + "\n" for r in rows), encoding="utf-8", newline="\n")
 
 
 # Simulated shots
@@ -337,4 +339,4 @@ for p in ("0.001", "0.003"):
 rows[5][0] = r"\midrule " + rows[5][0]
 table("duals", rows)
 macro |= dict(DualGainLo=f"{min(g[0] for g in gain):.0f}", DualGainHi=f"{max(g[0] for g in gain):.0f}", DualTotalLo=f"{min(g[1] for g in gain):.0f}", DualTotalHi=f"{max(g[1] for g in gain):.0f}")
-(HERE / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macro.items()), encoding="utf-8", newline="\n")
+(OUT / "numbers.tex").write_text("".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macro.items()), encoding="utf-8", newline="\n")

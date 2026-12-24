@@ -3,6 +3,14 @@ import QecCert.Real
 import QecCert.Plain
 import QecCert.Robust
 import QecCert.Path
+import QecCert.BranchExample
+import QecCert.Cone
+import QecCert.ConeExample
+import QecCert.FanoExample
+import QecCert.LowerBound
+import QecCert.Cells
+import QecCert.Hybrid
+import QecCert.ChainShort
 import QecCert.Quantize
 import QecCert.Format
 import QecCert.Sha256
@@ -62,10 +70,26 @@ elab "#audit_overrides " n:ident : command => do
   QecCert.Plain.robust_correct_gap_scaled QecCert.Plain.robust_refutable_within
   QecCert.Plain.rounded_iff_box QecCert.Plain.robust_single_correct QecCert.Plain.robust_single_wrong
   QecCert.Plain.path_constant QecCert.Plain.path_refutable
+  QecCert.Plain.box_margin_exact QecCert.Plain.not_holdsOn_and_failsIn QecCert.Plain.robust_correct_holdsOn QecCert.Plain.robust_refutable_failsIn
+  QecCert.Plain.holds_iff_lightest QecCert.Plain.failsIn_iff_not_holdsOn QecCert.Plain.path_constant_holdsOn QecCert.Plain.path_refutable_failsIn
+  QecCert.Plain.branch_iff QecCert.Plain.branch_holdsOn QecCert.BranchExample.branches QecCert.BranchExample.no_single_witness
+  QecCert.Farkas.alternative QecCert.Plain.cone_holds_iff QecCert.Plain.cone_fails_iff QecCert.Plain.box_fails_iff QecCert.Plain.cone_trichotomy
+  QecCert.Plain.cell_cover_iff QecCert.Plain.cell_certificates_iff QecCert.Plain.margin_chain
+  QecCert.ConeExample.mix_holds QecCert.ConeExample.middle_fails QecCert.ConeExample.pairwise_falls_behind QecCert.ConeExample.all_faults
+  QecCert.FanoExample.two_leaves QecCert.FanoExample.no_single_leaf
+  QecCert.LowerBound.branch_exponential QecCert.Plain.reroute_sound QecCert.Plain.hybrid_iff QecCert.Plain.hybrid_holdsOn
+  QecCert.LowerBound.reroute_chain QecCert.LowerBound.exponential_gap
   QecCert.Example.distance_three QecCert.Example.verdictA' QecCert.Example.verdictB QecCert.Example.verdictC
 #audit_overrides QecCert.verdictWith
 #audit_overrides QecCert.robustVerdictWith
 #audit_overrides QecCert.isBox
+#audit_overrides QecCert.hybridVerdictWith
+#audit_overrides QecCert.coneVerdictWith
+#audit_overrides QecCert.coneRefutes
 #audit_overrides QecCert.pathVerdictWith
 #audit_overrides QecCert.sameShape
 #audit_overrides QecCert.SDem.adj
+#audit_overrides QecCert.branchVerdict
+#audit_overrides QecCert.coneVerdictWith
+#audit_overrides QecCert.coneRefutes
+#audit_overrides QecCert.boxRefutes

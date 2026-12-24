@@ -1,0 +1,34 @@
+{
+ "experiment": "dataset_0/d5/X/r03",
+ "prior": "simplex_decoder_with_frequency_calibrated_prior",
+ "shots": 50,
+ "eps": 0.1,
+ "nodes": 200,
+ "detectors": 54,
+ "mechanisms": 1379,
+ "largest_mechanism": 8,
+ "verdicts": {
+  "holds": 23,
+  "refuted": 27
+ },
+ "one_leaf": 23,
+ "trees": 0,
+ "leaves": null,
+ "check_ms": {
+  "median": 0.830437,
+  "p90": 1.7655074,
+  "max": 3.901064
+ },
+ "generate_ms": {
+  "median": 285.1850986480713,
+  "p90": 956.058239936829,
+  "max": 10492.143869400024
+ },
+ "seconds_generate": 37.6,
+ "kilobytes": {
+  "median": 1.3965,
+  "p90": 2.8011000000000004,
+  "max": 5.678
+ },
+ "refuted_unrounded": 27
+}

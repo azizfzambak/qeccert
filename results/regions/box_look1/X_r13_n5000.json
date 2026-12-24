@@ -1,0 +1,63 @@
+{
+ "shots": 50000,
+ "nodes": 5000,
+ "look": 1,
+ "detectors": 624,
+ "mechanisms": 2998,
+ "single": {
+  "correct": 45294,
+  "undecided": 2054,
+  "refutable": 2652
+ },
+ "branch": {
+  "correct": 47339,
+  "refutable": 2660,
+  "undecided": 1
+ },
+ "settled": {
+  "correct": 2045,
+  "undecided": 1,
+  "refutable": 8
+ },
+ "leaves": {
+  "median": 4.0,
+  "p90": 14.0,
+  "max": 688.0
+ },
+ "witnesses": {
+  "median": 3.0,
+  "p90": 12.0,
+  "max": 452.0
+ },
+ "two_witnesses": 811,
+ "kilobytes": {
+  "median": 5.771,
+  "p90": 26.774200000000004,
+  "max": 1288.966
+ },
+ "check_ms": {
+  "median": 2.069161,
+  "p90": 11.371623200000002,
+  "max": 605.107403
+ },
+ "generate_ms": {
+  "median": 3.881399,
+  "p90": 16.1741436,
+  "max": 1867.634876
+ },
+ "generate_ms_open": {
+  "median": 4405.266365,
+  "p90": 4405.266365,
+  "max": 4405.266365
+ },
+ "refuted_unrounded": 2660,
+ "refuted_unrounded_lean": 2653,
+ "seconds_single": [
+  32.9,
+  19.4
+ ],
+ "seconds_branch": [
+  54.2,
+  32.6
+ ]
+}
