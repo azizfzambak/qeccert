@@ -18,7 +18,10 @@ jobs:
       - name: install elan
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          # Python on Windows cannot use a path in the notation of the shell
+          bin="$HOME/.elan/bin"
+          if command -v cygpath > /dev/null; then bin="$(cygpath -w "$bin")"; fi
+          echo "$bin" >> "$GITHUB_PATH"
       - name: Python packages
         run: python -m pip install -r requirements.txt
       - name: compiled Mathlib

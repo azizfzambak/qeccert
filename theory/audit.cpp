@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 using namespace std;
-const long INF = 1L << 40;
+const long long INF = 1LL << 40;
 const array<pair<int, int>, 6> KIND{{{0, 0}, {0, 2}, {1, 1}, {0, 1}, {1, 3}, {2, 2}}};
 struct Edge { int a, b, lo, hi; };
 
@@ -23,7 +23,7 @@ struct Edge { int a, b, lo, hi; };
 }
 
 // min over outside faults of max over inside faults of l(F \ W) - h(W \ F); the fired set is given, b0 and b1 absorb parity
-long value(const vector<Edge>& E, int n, int b0, int b1, int fired) {
+long long value(const vector<Edge>& E, int n, int b0, int b1, int fired) {
   static vector<int> in, out;
   in.clear(); out.clear();
   int m = E.size(), mask = ((1 << n) - 1) & ~(1 << b0) & ~(1 << b1);
@@ -32,11 +32,11 @@ long value(const vector<Edge>& E, int n, int b0, int b1, int fired) {
     if (f) { int j = __builtin_ctz(f); odd[f] = odd[f & (f - 1)] ^ (1 << E[j].a) ^ (1 << E[j].b); }
     if ((odd[f] & mask) == fired) (odd[f] >> b1 & 1 ? out : in).push_back(f);
   }
-  long worst = INF;
+  long long worst = INF;
   for (int F : out) {
-    long best = -INF;
+    long long best = -INF;
     for (int W : in) {
-      long v = 0;
+      long long v = 0;
       for (int j = 0; j < m; ++j) if ((F ^ W) >> j & 1) v += F >> j & 1 ? E[j].lo : -E[j].hi;
       best = max(best, v);
     }
@@ -45,12 +45,12 @@ long value(const vector<Edge>& E, int n, int b0, int b1, int fired) {
   return worst;
 }
 
-long total[2];
+long long total[2];
 void one(const vector<Edge>& E) {
   const int n = 5, s = 0, b0 = 3, b1 = 4;
   bool holds = value(E, n, b0, b1, 1 << s) > 0;
   // distances by relaxation until nothing changes, so that no order of a queue matters
-  array<long, 5> D, lab, offer;
+  array<long long, 5> D, lab, offer;
   D.fill(INF); D[b0] = 0;
   for (int r = 0; r < n; ++r) for (auto& e : E) { D[e.a] = min(D[e.a], D[e.b] + e.hi); D[e.b] = min(D[e.b], D[e.a] + e.hi); }
   lab.fill(INF); lab[b1] = 0; offer = lab;
@@ -58,7 +58,7 @@ void one(const vector<Edge>& E) {
   for (int r = 0; r < n + 1; ++r) for (auto& e : E) for (int t = 0; t < 2; ++t) {
     int x = t ? e.a : e.b, y = t ? e.b : e.a;
     if (lab[x] >= INF) continue;
-    long z = lab[x] + e.lo;
+    long long z = lab[x] + e.lo;
     offer[y] = min(offer[y], z);
     if (z <= D[y]) lab[y] = min(lab[y], z);
   }
@@ -156,5 +156,5 @@ int main(int argc, char** argv) {
   int size = atoi(argv[2]), kinds = atoi(argv[3]);
   vector<Edge> E;
   if (!strcmp(argv[1], "one")) graphs(E, 0, size, kinds); else networks(E, size, 0, 1, kinds);
-  printf("%s size %d intervals %d: %ld hold, %ld do not hold, no disagreement\n", argv[1], size, kinds, total[1], total[0]);
+  printf("%s size %d intervals %d: %lld hold, %lld do not hold, no disagreement\n", argv[1], size, kinds, total[1], total[0]);
 }
