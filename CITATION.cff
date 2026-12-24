@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 title: "QecCert: machine-checked logical-class certificates for individual shots of matching decoders"
-message: "If you use this software, please cite it as below."
+message: "If you use this software, please cite the paper below."
 type: software
 authors:
   - family-names: Zambak
@@ -10,4 +10,14 @@ authors:
 version: 0.4.2
 license: Apache-2.0
 repository-code: "https://github.com/azizfzambak/qeccert"
-doi: 10.5281/zenodo.25614010
+preferred-citation:
+  type: article
+  title: "QecCert: machine-checked logical-class certificates for individual shots of matching decoders"
+  authors:
+    - family-names: Zambak
+      given-names: Aziz F.
+      affiliation: Middle East Technical University
+      orcid: "https://orcid.org/0000-0003-2905-1218"
+  journal: Zenodo
+  year: 2026
+  doi: 10.5281/zenodo.25614010

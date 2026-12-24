@@ -33,8 +33,7 @@ make test
 make pm_duals # optional: certificates from PyMatching's own duals; fetches the sources of PyMatching 2.4.0 and Stim
 ```
 
-`make setup` (its Mathlib cache download) and the workflow in `.github/` have not been run by us, because our build machine had no
-access to the cache; there Mathlib was compiled from source.
+The workflow in `.github/` runs `make setup` and `make test` on Linux for every push. The tests that need `make pm_duals` are skipped there.
 
 All files are written with LF line ends and UTF-8 on every system, and the checker refuses CRLF with a message that says so. We tested this by
 giving Python the Windows defaults on Linux, not on a Windows machine.
