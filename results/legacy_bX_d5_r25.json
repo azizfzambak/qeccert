@@ -1,0 +1,6 @@
+{
+ "experiment": "surface_code_bX_d5_r25_center_5_5",
+ "shots": 50000,
+ "differs_local_30": 66,
+ "differs_exact": 1564
+}

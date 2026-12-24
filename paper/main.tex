@@ -1,0 +1,810 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,textcomp,newunicodechar}
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newunicodechar{Γ}{\ensuremath{\Gamma}}\newunicodechar{Λ}{\ensuremath{\Lambda}}\newunicodechar{→}{\ensuremath{\to}}\newunicodechar{ŵ}{\ensuremath{\hat w}}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,xcolor}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage[skip=5pt]{caption}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\N}{\mathbb N}
+\input{numbers}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\RepoURL}{\url{https://github.com/azizfzambak/qeccert}}
+\newcommand{\DOI}{\href{https://doi.org/10.5281/zenodo.25614010}{doi:10.5281/zenodo.25614010}}
+
+\hypersetup{pdftitle={QecCert: machine-checked logical-class certificates for individual shots of matching decoders},pdfauthor={Aziz F. Zambak}}
+\title{\textbf{QecCert: machine-checked logical-class certificates\\ for individual shots of matching decoders}}
+\author{Aziz F. Zambak\\[2pt]
+\normalsize Middle East Technical University, Ankara, T\"urkiye\\
+\normalsize ORCID: \href{https://orcid.org/0000-0003-2905-1218}{0000-0003-2905-1218}\quad
+\texttt{zambak@metu.edu.tr}}
+\date{December 2026}
+
+\usepackage{array}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent A decoder for a quantum error-correcting code can return a prediction that fits the syndrome and is still not the one
+its error model supports. We describe QecCert, a checker written in Lean~4 that decides this for single shots from a small
+certificate. Relative to a detector error model it reports \emph{correct} (all lightest faults consistent with the
+syndrome lie in the predicted logical class, with a proven lower bound on the complementary gap) or \emph{wrong} (none does). The soundness theorems are about the function that the tool runs.
+Error rates are never known exactly, so our second result concerns \emph{families} of models with fixed mechanisms. One ordinary certificate, checked against one suitably chosen integer model, proves a decision and a lower bound on its gap for all real weights in a box; rounding is a special case. A second kind of certificate proves a decision for every model on the path between two given ones, at any common scale. Both are Lean theorems about the running function.
+Certificates are read off PyMatching's own dual variables or, for models with hyperedges and for several observables, found by linear programming.
+We audited public hardware data from three groups. In \HWshotsM\ million shots from 2022, \HWwrongReal\ published matching predictions are proven wrong, largely because of the 30-nearest-neighbour rule of that time. In \GtShotsM\ million shot-and-model pairs from 2024, at distances up to 7 and up to 250 rounds, every bound is exact and the current PyMatching
+is never wrong, while decoders with a better error model deviate from plain matching on about \GtLongHi\,\% of the shots in the longest distance-7 experiments, and make fewer logical errors. On a device with defects the check exposes \NhWrong\ decisions changed by merged parallel edges, and \NhTieExps\ experiments whose model supports neither answer on any shot.
+Between two published priors for one processor, the box proves \RbBox\,\% of the decisions at 13 rounds but only \RbLongLo--\RbLongHi\,\% at 90, where independent worst cases are too pessimistic. Along the path, all but \PaOpen\ of \PaShots\ decisions are settled, at up to \PaRounds\ rounds: they hold for every model in between, or an explicit one refutes them. The tool is meant for offline auditing. All verdicts are relative to a model, and a prediction that is \emph{wrong} in this sense can be right in the experiment.
+\end{abstract}
+
+\section{Introduction}
+
+Minimum-weight decoding of a surface code turns a syndrome into a matching problem~\cite{dennis2002,higgott2025sparse}. What
+the user needs from it is one bit per logical observable. If the decoder has a bug, uses stale weights, or stops at a
+suboptimal matching, the answer is still consistent with the syndrome and nothing visible goes wrong. Averages over many shots
+can reveal such a fault but do not say which shots were affected.
+
+Linear-programming duality offers a remedy: together with an answer one can hand over a dual solution, and checking the dual is
+much simpler than decoding. This is the idea of a certifying algorithm~\cite{mcconnell2011}. The decoder and the producer of the
+certificate need not be trusted. The checker is the only decoding-specific component whose correctness matters, and it is small enough to be
+proven sound in a proof assistant~\cite{alkassar2014}. Section~\ref{sec:trust} lists what else has to be trusted.
+
+This paper applies the idea to the \emph{logical} question. The contributions are:
+\begin{enumerate}
+\item A checker whose verdicts \emph{correct}, \emph{wrong} and \emph{radius} on the logical class, and whose lower bound on the
+complementary gap~\cite{gidney2025yoked,meister2024}, are proven sound in Lean for the executable function
+(Sections~\ref{sec:theory} and~\ref{sec:checker}).
+\item A proven transfer from rounded integer weights to the unrounded weights that uses only numbers printed in the verdict
+(Section~\ref{sec:real}).
+\item \emph{Robust verdicts}: a decision and a lower bound on its gap, proven for all models in a box of weights from a single certificate. Rounding and calibration uncertainty become two cases of one theorem, the arbitrary common scale of two models is removed, and every shot gets a certified robustness radius (Section~\ref{sec:robust}).
+\item \emph{Path verdicts}: a decision proven for all models on the segment between two given ones, or refuted by an explicit model on it, for drift that moves all weights together (Section~\ref{sec:path}).
+\item The \emph{chain sweep}, a linear pass for long nested families of cuts, with its refinement proof (Section~\ref{sec:sweep}).
+\item Certificates from the dual variables of an unmodified production decoder (Section~\ref{sec:duals}) and, by linear programming, for models beyond matching (Section~\ref{sec:lp}).
+\item Measurements on simulated data with realistic decoder faults, and audits of public hardware data from five experiments: surface, repetition and colour codes on processors of Google and IBM (Section~\ref{sec:results}).
+\end{enumerate}
+
+\paragraph{What is not new.} Weak duality for $T$-joins and $T$-cuts is classical~\cite{edmonds1973}. Philbrick's
+\emph{oneq-certificates}~\cite{philbrick2026} already attaches $T$-odd cut packings to individual matching shots and contains a
+checker for minimum-weight certificates whose soundness is proven in Lean. It also shows how the logical class of all optima can be
+certified, with a checker that is not formally verified. We learned of that work after our checker had been written.
+Section~\ref{sec:related} compares the two. The design, an untrusted producer and a small verified checker, is also that of the
+author's certifying compiler CQRV~\cite{zambak2026}; the two projects share no code or proofs.
+
+\section{Model and certificates}\label{sec:theory}
+
+A \emph{detector error model} has $m$ detectors, $n$ mechanisms and $k$ observables, given by $H\in\F^{m\times n}$,
+$L\in\F^{k\times n}$ and weights $w\in\N^n$. A shot is a syndrome $s\in\F^m$ and a prediction $\hat\ell\in\F^k$. A fault
+$e\in\F^n$ is \emph{consistent} if $He=s$; its \emph{class} is $Le$, its weight is $w(e)=\sum_{j:e_j=1}w_j$ and its \emph{size}
+$|e|$ is the number of its mechanisms. All statements below are relative to this model. Hyperedges, that is, mechanisms that touch
+more than two detectors, are allowed.
+
+\begin{definition}\label{def:packing}
+Let $A\in\F^{r\times n}$ and $b\in\F^r$. A \emph{parity packing} for $Ae=b$ is a list of pairs $(u_i,y_i)$ with $u_i\in\F^r$,
+$y_i\in\N$ and $u_i^\top b=1$, such that $\sum_{i:(u_i^\top A)_j=1}y_i\le w_j$ for every mechanism $j$. Its \emph{value} is
+$\sum_i y_i$.
+\end{definition}
+
+\begin{theorem}[weak duality]\label{thm:a}
+If $Ae=b$, then every parity packing for $Ae=b$ has value at most $w(e)$.
+\end{theorem}
+\begin{proof}
+For each $i$, $(u_i^\top A)e=u_i^\top b=1$, so $e$ contains a mechanism in the support of $u_i^\top A$. Charge $y_i$ to it. By
+the capacity condition, mechanism $j$ is charged at most $w_j$, and only mechanisms of $e$ are charged.
+\end{proof}
+
+For a graph, the vectors $u_i$ are vertex sets, the support of $u_i^\top A$ is a cut and the parity condition says that the cut
+is $T$-odd. We use three systems for a shot: the \emph{syndrome} system $He=s$; the \emph{same-class} system $He=s$,
+$Le=\hat\ell$; and, for each observable $i$, the \emph{opposite-bit} system $He=s$, $L_ie=\hat\ell_i+1$.
+
+\begin{theorem}[shot radius]\label{thm:b}
+If for every observable $i$ the opposite-bit system has a parity packing of value at least $\Gamma$, then every consistent
+fault of weight less than $\Gamma$ has class $\hat\ell$.
+\end{theorem}
+\begin{theorem}[wrong decision]\label{thm:c}
+Let the same-class system have a parity packing of value $\Lambda$ and let some consistent fault have weight less than $\Lambda$.
+Then that fault lies outside the class $\hat\ell$, and so does every lightest consistent fault.
+\end{theorem}
+
+Both follow from Theorem~\ref{thm:a}: a consistent fault outside the predicted class solves an opposite-bit system, and a
+fault inside it solves the same-class system. Table~\ref{tab:verdicts} shows how the checker combines them with explicit faults,
+whose syndrome, class, weight and size it computes itself. The \emph{complementary gap} is the minimum weight of the
+consistent faults outside the predicted class minus the minimum weight inside it.
+
+\begin{table}[ht]\centering\small
+\caption{Verdicts, what the certificate has to contain, and what is proven. ``In class'' and ``outside'' refer to the predicted class.
+In a tie the lightest faults of both classes have equal weight; then no sound certificate can give \emph{correct} or \emph{wrong}, and the
+verdict is \emph{radius}.}\label{tab:verdicts}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{6.1cm}>{\raggedright\arraybackslash}p{6.1cm}@{}}\toprule
+Verdict & Certificate & Meaning\\\midrule
+\texttt{correct $\Gamma$ $\hat w$ $c$} & consistent fault in class of weight $\hat w$ and size $c$; opposite-bit packings of value $\ge\Gamma$ for all observables; $\hat w<\Gamma$ &
+all lightest consistent faults are in class; the gap is at least $\Gamma-\hat w$\\[2pt]
+\quad\texttt{optimal} & also a syndrome packing of value $\hat w$ & no consistent fault weighs less than $\hat w$, so the explicit fault is a lightest one\\[2pt]
+\texttt{wrong $w'$ $\Lambda$ $c$} & consistent fault outside of weight $w'$ and size $c$; same-class packing of value $\Lambda$; $w'<\Lambda$ &
+no lightest consistent fault is in class\\[2pt]
+\texttt{radius $\Gamma$} & anything valid that gives neither of the above & consistent faults lighter than $\Gamma$ are in class\\[2pt]
+\texttt{rejected} & some part is invalid & nothing\\\bottomrule
+\end{tabular}
+\end{table}
+
+Two limits should be stated plainly. \emph{Correct} does not mean that the logical outcome of the experiment was right:
+the fault that occurred need not be a lightest one. And the verdict concerns the lightest fault, not the most
+likely class, which sums over all faults of a class.
+
+\paragraph{Lower bounds on distance.} For $s=0$ and $\hat\ell=0$, Theorem~\ref{thm:b} says that every undetected fault with a non-trivial
+class weighs at least $\Gamma$. With unit weights this is a lower bound on the distance of the given model. For a decomposed model
+it is a bound for that model only (Section~\ref{sec:results}).
+
+\subsection{From integer to real weights}\label{sec:real}
+
+The true weights $u_j=\log((1-p_j)/p_j)$ are real numbers. The certificate works with integers $w_j$. Let $\delta>0$ be the value of
+one integer unit and $\varepsilon\ge0$ a bound on the rounding error, so that
+\begin{equation}\label{eq:round}
+\delta w_j\;\le\;u_j\;\le\;\delta w_j+\varepsilon\qquad\text{for all }j .
+\end{equation}
+For a fault $e$ this gives $\delta w(e)\le u(e)\le\delta w(e)+|e|\varepsilon$, where $u(e)=\sum_{j:e_j=1}u_j$.
+
+\begin{theorem}[transfer]\label{thm:q}
+Assume~\eqref{eq:round}.
+\begin{enumerate}
+\item If the checker answers \emph{\texttt{correct $\Gamma$ $\hat w$ $c$}}, there is a consistent fault $e$ in the predicted class with
+$u(f)-u(e)\ge\delta(\Gamma-\hat w)-c\varepsilon$ for every consistent fault $f$ outside it. If this bound is positive, every consistent fault
+that is lightest for $u$ is in the predicted class. With the flag \emph{\texttt{optimal}}, $u(e)$ exceeds the minimum by at most
+$c\varepsilon$.
+\item If the checker answers \emph{\texttt{wrong $w'$ $\Lambda$ $c$}}, there is a consistent fault $e'$ outside the predicted class with
+$u(f)-u(e')\ge\delta(\Lambda-w')-c\varepsilon$ for every consistent fault $f$ in it. If this bound is positive, no consistent fault that is
+lightest for $u$ is in the predicted class.
+\end{enumerate}
+\end{theorem}
+
+This is a Lean theorem about the executable checker (\lean{correct\_real}, \lean{wrong\_real} and their corollaries), over any linearly ordered field. It
+needs the size $c$ of the explicit fault, which is why the verdicts report it. We call the bounds in Theorem~\ref{thm:q} the \emph{reduced}
+gap and margin. The stored integers are doubled, $w_j=2\lfloor u_j/\sigma\rfloor$ for a step $\sigma$, so $\delta=\sigma/2$ and
+$\varepsilon=\sigma$, and a verdict carries over when $\hat w+2c<\Gamma$ (or $w'+2c<\Lambda$). Condition~\eqref{eq:round} itself is
+established outside Lean by a Python function that uses 60-digit decimals and refuses to round close to an integer. A test compares it with
+exact rational bounds on the exponential function.
+
+\subsection{Ranges of weights}\label{sec:robust}
+
+Error rates are estimates. They come from calibration, change with time, and two reasonable priors for one device differ by far more than a rounding error. So
+it is natural to ask whether a decision holds for \emph{every} model in a range. Throughout, the mechanisms and what they flip ($H$ and $L$) are fixed and only the weights vary. Missing mechanisms, leakage, and a wrong structure of the model are not covered, and whether the range contains the device is an assumption. So the word \emph{robust} means robust against the stated uncertainty of the weights, nothing more. Let $l,h\in\N^n$ with $l\le h$. The \emph{box} contains all real
+weights $u$ with $\delta l_j\le u_j\le\delta h_j$ for all $j$. For a fault $W$ let the \emph{corner} $c^W$ be the integer weights with $c^W_j=h_j$ for $j\in W$ and $c^W_j=l_j$ otherwise.
+
+\begin{lemma}[corner]\label{lem:corner}
+For all $u$ in the box and all faults $G$, $u(G)-u(W)\ge\delta\,(c^W(G)-c^W(W))$.
+\end{lemma}
+\begin{proof}
+Mechanisms in both $G$ and $W$ cancel on both sides. Those only in $W$ enter with a minus sign and cost most at $h$, those only in $G$ cost least at $l$.
+\end{proof}
+
+That a path is judged by its worst case with its own arcs at the upper and all others at the lower ends is a standard observation in robust combinatorial optimisation with interval data~\cite{karasan2001}. Here it has a convenient consequence: an
+ordinary certificate for \emph{one} integer model decides infinitely many models.
+
+\begin{theorem}[robust verdicts]\label{thm:robust}
+Let the checker of Section~\ref{sec:checker} be run on the corner of the fault that the certificate itself lists.
+\begin{enumerate}
+\item If it answers \emph{\texttt{correct}} at the corner $c^W$ of a fault $W$ in the predicted class, then for every $u$ in the box all lightest consistent faults
+lie in the predicted class, and the gap is at least $\delta(\Gamma-\hat w)$.
+\item If it answers \emph{\texttt{wrong}} at the corner $c^F$ of a fault $F$ outside, then for no $u$ in the box does a lightest consistent fault lie in the predicted class.
+\item If it answers \emph{\texttt{wrong}} at the opposite corner, $l$ on $F$ and $h$ elsewhere, then the prediction is wrong for at least one $u$ in the box (\emph{\texttt{refutable}}).
+\end{enumerate}
+If only a positive multiple $a\,u$ lies in the box, the statements in 1 and 2 about lightest faults hold for $u$ as well, and the gap for $u$ is at least $\delta(\Gamma-\hat w)/a$.
+\end{theorem}
+
+This is again proven in Lean for the function that the tool runs, in \lean{Robust.lean}: parts 1 to 3 are \lean{robust\_correct}, \lean{robust\_wrong} and \lean{robust\_refutable}. The bounds on the gap are \lean{robust\_correct\_gap} and, for a multiple $a\,u$, \lean{robust\_correct\_gap\_scaled}.
+
+\paragraph{Rounding and calibration are one case.} The unrounded weights of a single model form a box as well: with $l_j=w_j$ and $h_j=w_j+\varepsilon/\delta$, membership in the box is assumption~\eqref{eq:round} of Section~\ref{sec:real}, whenever $\varepsilon/\delta$ is an integer; in our files it is 2 (theorem \lean{rounded\_iff\_box}). So uncertainty from rounding and from calibration are the same kind of statement. When both are present, $l$ is rounded down and $h$ up, and \emph{correct} and \emph{wrong} need no extra term. In the other extreme, $l=h$, the robust verdicts are the ordinary ones with the ordinary margin (\lean{robust\_single\_correct}, \lean{robust\_single\_wrong}).
+
+\paragraph{Refutations and rounding.} For \emph{refutable} the rounding goes the wrong way: the refuting model lies in the integer box, which can be slightly larger than the intervals $[a_j,b_j]$ that were meant. A margin repairs this.
+
+\begin{theorem}[\lean{robust\_refutable\_within}]\label{thm:within}
+Let $a_j\le b_j$, $a_j\le\delta(l_j+e)$ and $\delta(h_j-e)\le b_j$ for all $n$ mechanisms. If the checker answers \emph{\texttt{wrong}} as in part~3 of Theorem~\ref{thm:robust} with a margin of more than $en$ units, then for some $u$ with $a_j\le u_j\le b_j$ no lightest consistent fault lies in the predicted class.
+\end{theorem}
+\begin{proof}
+Move the refuting model into the intervals. No weight changes by more than $\delta e$, so the difference of two faults changes by at most $\delta en$.
+\end{proof}
+
+Our boxes satisfy the assumption with $e=2$, or $e=6$ for the relative ranges of the robustness radius. All counts of \emph{refutable} below use this theorem, and a refutation with a smaller margin counts as undecided. This rarely matters: in Table~\ref{tab:robust} it concerns \RbThin\ of \RbShots\ shots, and it lowers the shares in Table~\ref{tab:radius} by at most 0.3 percentage points.
+
+\paragraph{What the test misses.} The smallest gap over the box is itself a corner value. For a fault $F$ outside the class, the corner with $l$ on $F$ and $h$ elsewhere minimises $u(F)-u(W)$ for \emph{all} $W$ at the same time, again because shared mechanisms cancel. Hence
+\[
+\min_{u}\Bigl(\min_{F}u(F)-\min_{W}u(W)\Bigr)=\delta\min_F\max_W\,[\,l(F\setminus W)-h(W\setminus F)\,],
+\]
+with $W$ over the consistent faults in the class and $F$ over those outside. A certificate names one $W$ and proves $\max_W\min_F$ of the same expression at best. The difference is the price of a single certificate: if different members of the box have different lightest faults of one class, no single $W$ may suffice, and the answer is \texttt{undecided}. The formula gives the exact value for small models by enumeration, which we use in the tests.
+
+\paragraph{Robustness radius.} If every weight may change by a factor between $1-r$ and $1+r$, the boxes grow with $r$. The largest $r$ with a \emph{correct} verdict is a certified robustness of the decision, a lower bound. The smallest $r$ with a \emph{refutable} verdict is an upper bound: a model at that distance reverses the decision. The point where the decision really changes lies between the two, and we never call the first number the radius of the decision itself.
+
+\paragraph{The common scale of two models.} The last sentence of Theorem~\ref{thm:robust} matters when the box is meant to contain two given models $u$ and $v$. Multiplying all weights by $a>0$ multiplies the weight of every
+fault by $a$. It changes neither which faults are lightest nor their classes, so $v$ and $a v$ make the same decisions. Two priors for one experiment often differ largely by such a factor, because one assumes uniformly higher error rates. A box between $u$ and $v$ then contains
+differences that are irrelevant for decoding. We therefore take the box between $u$ and $a v$, with $a$ the median of $u_j/v_j$. The factor is chosen by an untrusted script. Any choice is sound: the box contains $u$ and $a v$ by construction, and the theorem then covers $u$ and
+$v$ themselves. A poor choice only makes the box wider and the verdicts fewer. Gaps are measured on the scale of the box; for $v$ they are to be divided by $a$.
+
+\subsection{Weights that move together}\label{sec:path}
+
+In a box every weight is free to take its worst value. A long experiment has so many mechanisms that some combination of worst cases defeats most decisions, although the same physical change acts on all rounds alike. The simplest model of such a joint change is the path between two weight vectors $u$ and $v$. We take all combinations $au+bv$ with $a,b\ge0$, not both zero. This cone contains the whole segment between $u$ and $v$ and every multiple of its points, so no common scale has to be chosen.
+
+\begin{lemma}\label{lem:path}
+If a consistent fault $W$ is lighter than every consistent fault outside its class for $u$ and for $v$, it is so for all $au+bv$.
+\end{lemma}
+\begin{proof}
+The difference $(au+bv)(G)-(au+bv)(W)$ is $a$ times that for $u$ plus $b$ times that for $v$.
+\end{proof}
+
+So one fault with a packing at each end proves the decision for the whole cone. If no single fault serves both ends, the cone is cut at $u+v$, and each half is treated in the same way. All points of this kind are $pu+qv$ with natural numbers $p,q$, and the checker computes their integer weights $pA_j+qB_j$ itself from the two stored models $A$ and $B$. A certificate is a binary tree: a leaf holds one fault and a packing for each of its two end points, and an inner node a cut. Stored weights lie below the true ones by at most $e$ units, so those of $pA+qB$ by at most $(p+q)e$.
+
+\begin{theorem}[path verdicts]\label{thm:path}
+Let $\delta A_j\le u_j\le\delta(A_j+e)$ and $\delta B_j\le v_j\le\delta(B_j+e)$ for all mechanisms $j$, with $\delta>0$.
+\begin{enumerate}
+\item Suppose that in every leaf the fault $W$ is consistent and in the predicted class, and that at each of its two ends $pA+qB$ the packings give $\Gamma>(pA+qB)(W)+|W|(p+q)e$. Then for all $a,b\ge0$, not both zero, every lightest consistent fault for $au+bv$ lies in the predicted class (\emph{\texttt{constant}}).
+\item If an ordinary certificate for $pA+qB$ shows \emph{\texttt{wrong}} with $\Lambda>w'+c\,(p+q)e$, then for $pu+qv$ no lightest consistent fault lies in the predicted class (\emph{\texttt{refutable}}).
+\end{enumerate}
+\end{theorem}
+
+The theorem is proven for the running function (\lean{path\_constant} and \lean{path\_refutable} in \lean{Path.lean}). The minimum weight of a class is a concave, piecewise linear function along the path, as is usual in parametric combinatorial optimisation~\cite{gusfield1983}, and the cuts follow its pieces. The generator halves until a leaf works, or until a cut point refutes the prediction. It gives up at a tie and after sixty nested cuts. For matching models nothing is lost in principle, unlike for boxes: exact packings exist at every cut point, so if the predicted class wins strictly on the whole path, enough cuts prove it, up to rounding. For models with hyperedges or several observables this fails already at a single point, where a closing packing need not exist (Section~\ref{sec:generator}). We use paths for matching models only.
+
+\section{The checker}\label{sec:checker}
+
+\begin{figure}[ht]\centering
+\begin{tikzpicture}[font=\small,>={Stealth},
+ box/.style={draw,rounded corners=2pt,align=center,minimum height=9mm,inner xsep=5pt},
+ ok/.style={box,very thick}]
+\node[box] (dem) at (0,0) {error model,\\shots};
+\node[box] (dec) at (3.3,0) {decoder};
+\node[box] (gen) at (7.9,0) {certificate\\generator};
+\node[ok] (chk) at (11.2,0) {\textbf{checker}};
+\node[box] (ver) at (14,0) {verdict\\per shot};
+\draw[->] (dem)--(dec); \draw[->] (dec)--node[above,pos=0.42]{predictions}(gen); \draw[->] (gen)--(chk); \draw[->] (chk)--(ver);
+\draw[->] (dem.south) -- ++(0,-7mm) -| (gen.south);
+\draw[->] (dem.south) -- ++(0,-7mm) -| (chk.south);
+\draw[->] (6.35,0) -- ++(0,10mm) -| (chk.north);
+\end{tikzpicture}
+\caption{Data flow. Decoder and generator are untrusted. The checker recomputes everything it uses from the model, the shots and the
+predictions. Its soundness is proven; the surrounding program and the inputs are trusted (Section~\ref{sec:trust}).}
+\end{figure}
+
+The checker is an ordinary Lean function
+\begin{center}\lean{verdict : SDem → List Nat → List Nat → Cert → Verdict}\end{center}
+on a sparse model, the fired detectors, the predicted flips and a certificate. It does not depend on
+Mathlib~\cite{mathlib2020}; the proofs do. For the matrix model denoted by the sparse one we prove:
+
+\begin{theorem}[\lean{correct\_sound}, \lean{wrong\_sound}, \lean{radiusOnly\_sound}]\label{thm:sound}
+For every model, shot and certificate, the verdict returned by \lean{verdict} has the meaning in Table~\ref{tab:verdicts}, and the reported
+weights and sizes are those of a consistent fault in, respectively outside, the predicted class.
+\end{theorem}
+
+There are no side conditions. Malformed index lists or inconsistent syndromes cannot produce an unsound verdict, because
+the hypotheses that the proofs need are tested at run time. An audit that is part of the build
+fails if a listed theorem uses an axiom other than \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}, or if a
+project definition reachable from the checker is \lean{unsafe}, \lean{partial}, \lean{extern} or \lean{implemented\_by}.
+
+\paragraph{An elementary version.} A proof is only as good as the reader's grasp of the definitions. We therefore prove the main
+theorems a second time without matrices (\lean{Plain.lean}). There a fault is a finite set $F$ of mechanism numbers. $F$ explains the syndrome if exactly
+the fired detectors are touched by an odd number of its mechanisms, and agrees with the prediction if the same holds for the predicted observables.
+Two further theorems show that the statements are not vacuous: whenever a syndrome has an explanation a lightest one exists, and no
+two certificates can make one prediction both \emph{correct} and \emph{wrong}. The repository explains all definitions line by line in plain words.
+
+\subsection{Laminar families as trees and chains}\label{sec:sweep}
+
+A packing listed set by set is expensive: the cuts produced by matching are nested, and in nested sets most rows and
+mechanisms repeat. The certificate may use two compact forms. In both, sums of row sets are vectors over $\F$: a row that occurs twice
+cancels. Neither soundness nor the format requires sets to be disjoint or nested.
+
+\emph{Trees.} Items are written in postfix order with their number of children. The vector $u_i$ of an item is the sum of its own rows and its
+children's vectors. The support of $u_i^\top A$ is the corresponding sum of supports, which the checker keeps on a stack together with parities.
+
+\emph{Chains.} One long nested family is written as increments: with own row lists $a_0,a_1,\dots$, the vectors are
+$u_i=a_0+\dots+a_i$. The checker keeps the running total $Y$ (initially 0) and for every mechanism a load, a bit ``currently cut'' and a start value. For
+$i=0,1,\dots$ it
+\begin{enumerate}
+\item updates the parity with $a_i$ and rejects if it is not odd;
+\item for every row in $a_i$ and every mechanism $j$ on that row, toggles the bit of $j$: when it is switched on, start$_j:=Y$; when it is
+switched off, load$_j$ grows by $Y-{}$start$_j$;
+\item sets $Y:=Y+y_i$.
+\end{enumerate}
+After the last link a pass over all $n$ mechanisms adds $Y-{}$start$_j$ for those still cut and compares the load with $w_j$. The proof
+maintains the invariant that load$_j$, plus $Y-{}$start$_j$ if the bit is on, equals the sum of the $y_i$ over the links processed so far whose
+cut contains $j$. An accepted chain is therefore a packing in the sense of Definition~\ref{def:packing}.
+
+Let $N(a)$ be the number of mechanisms on the rows of $a$, counted with multiplicity. A chain costs $O(n+\sum_iN(a_i))$. Item by item, even with
+increments, one has to visit every cut in full, $O(\sum_i|\mathrm{supp}(u_i^\top A)|)$, and the cuts of a long family are large. The term $n$ is
+a fixed cost per packing. Tree items next to a chain are checked against the capacity that the chain leaves over.
+
+\subsection{What has to be trusted}\label{sec:trust}
+
+\begin{table}[ht]\centering\small
+\caption{Trusted components and the evidence we have for them.}\label{tab:trust}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{7.2cm}@{}}\toprule
+Component & Status & Evidence\\\midrule
+theorems about \lean{verdict} & proven & Lean kernel, three standard axioms\\
+definitions in the theorems & no independent audit & elementary version proven; both versions evaluated by Lean on all \SpecFaults\ faults of \SpecModels\ small models and compared with a separate enumeration\\
+Lean compiler and runtime & trusted & \KernelShots\ circuit-level shots replayed inside the Lean kernel, same verdicts\\
+parser, main program & trusted, not verified & \FuzzRuns\ damaged files: \FuzzRefused\ refused, \FuzzRejected\ with rejected shots, no false verdict; the same with two model files, \FuzzTwo\ runs\\
+SHA-256 & trusted & only prevents mix-ups; no protection against a dishonest supplier\\
+rounding (real weights only) & trusted & exact rational test\\
+model, shots, predictions & inputs & outside the scope\\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:trust} separates what is proven from what is trusted. The theorem covers the function, not the whole program. The damaged files changed certificates, shots or models
+of small examples, with hashes recomputed so that the damage reached the parser, and every resulting verdict was compared with the
+class minima of the changed problem. The kernel replay covers distance 3 only. At distance 5 an earlier version ran out of memory.
+
+\section{Producing certificates}\label{sec:generator}
+
+Generators are untrusted. We have three: a separate matching program, described first, a reader for PyMatching's duals (Section~\ref{sec:duals}) and a linear-programming search (Section~\ref{sec:lp}).
+The first is written in C++ and handles models with one observable in which every mechanism touches at most two detectors. It is independent of the decoders that it is used to judge.
+
+\emph{Boundary splitting.} We want a set $R$ of detectors such that adding its rows to $L$ gives a row $L'$ for which every column of
+$[H;L']$ has at most two ones. For a mechanism on detectors $a$ and $b$ this means $x_a+x_b=L_j$ with $x$ the indicator of $R$. So $R$ is a two-colouring of
+the \emph{signed} detector graph: ends of an edge get equal colours if the edge does not flip the observable and different colours if it does. It exists exactly when no cycle of this graph
+contains an odd number of observable-flipping edges. Mechanisms with a single detector give no condition: each becomes an edge to the boundary or to $L'$. So two of them may share a detector and differ in the observable, as in Section~\ref{sec:nh}. A pair of parallel edges between two detectors that differ in the observable would be an odd cycle. $R$ existed for every graphlike model with one observable that we treated by matching; the models of Section~\ref{sec:lp} do not use it. $L'$ then behaves like one more detector.
+
+The certificate mentions $R$ as an abbreviation for a set of rows. The parser, which is not verified, writes this set out in the row lists of the certificate, and the verified function checks the resulting packing in full. The error model itself is never transformed. So a mistake in $R$ or in its expansion can invalidate a certificate or weaken it, but it cannot make a verdict false.
+
+\emph{Matching.} In the resulting graph, with a boundary node that absorbs any parity, the lightest fault of a class is a minimum $T$-join. We compute
+shortest-path distances and run a dense $O(|T|^3)$ blossom algorithm, in the style of widely circulated implementations, on the elements of $T$. All duals start
+at zero and the boundary never grows, so the duals of single terminals stay non-negative, which general matching duals need not do.
+
+\emph{From duals to cuts.} The dual of a terminal or blossom $B$ is the width $y$ of a moat around the region that $B$ already owns. With $D(x)$ the
+distance of vertex $x$ from that region, the moat is cut at every value of $D$ below $y$: for consecutive thresholds $t<t'$ the set $\{x:D(x)\le t\}$ becomes an
+item of multiplicity $t'-t$. These sets are $T$-odd and form a laminar family. The path of nested sets with the largest total size is written as a
+chain if it is long, everything else as a tree.
+
+\emph{Ranges of weights.} For a box the generator starts with a lightest fault $W$ at the mean of lower and upper weights and builds the certificate at its corner. If that fails, the lightest fault of the same class at that corner is the next candidate, up to four times. If all fail, it looks for a fault of the other class that wins at its own best corner.
+
+By the theorem of Edmonds and Johnson~\cite{edmonds1973} optimal packings of $T$-cuts are half-integral, so with doubled weights integers
+suffice and we expect tight bounds. This is not proven in Lean, and beyond graphs no such theorem applies: with
+hyperedges or several observables, a certificate that closes the gap need not exist. A mistake in the generator can make a bound weaker or a
+certificate invalid, but not a verdict false.
+
+\subsection{Packings from the decoder's own duals}\label{sec:duals}
+
+A primal-dual matching decoder computes a dual solution anyway. In PyMatching~2~\cite{higgott2025sparse} it is stored geometrically: each fired detector or blossom owns a region that has grown by a certain radius. We read these regions, and nothing else, after decoding the shot
+with the opposite value of the observable as an additional detector. The program is linked to the unmodified sources of PyMatching~2.4.0. For a region of radius $\rho$, let $r(x)$ be the distance at which it reached detector $x$. The cuts $\{x:r(x)\le t\}$ for
+$0\le t<\rho$ are the wanted sets, nested inside a region and across blossoms, so that writing them down costs little more than sorting. One detail needs care: a detector reached at the very end of the growth of a blossom belongs to its parent.
+With weights below $2^{24}$ PyMatching accepts integers at a step of $10^{-6}$ without further rounding. Philbrick~\cite{philbrick2026} exports the same duals with a patch and uses them for minimum-weight certificates.
+
+\subsection{Hyperedges and several observables}\label{sec:lp}
+
+Where mechanisms touch more than two detectors or several observables matter there is no matching problem. We then search packings by linear programming: minimise $\sum_jw_jx_j$ over $x\ge0$ subject to $\sum_{j:(u^\top A)_j=1}x_j\ge1$ for all $u$ with
+$u^\top b=1$. The dual of this program is the packing problem of Definition~\ref{def:packing} without integrality. There are exponentially many constraints, so they are generated: Gaussian elimination of $[A\,|\,b]$ over $\F$, with pivots ordered by the current solution $x$, gives rows
+$u$ with few and cheap mechanisms, and those that $x$ violates are added. The final dual is rounded down to integers and repaired exactly. If the optimal $x$ of the program is a fault, this fault is a lightest one, and the optimum of the program equals its weight. What the checker certifies is nevertheless the value of the packing after rounding and repair, which can be a few units smaller. Otherwise a branch-and-cut solver~\cite{huangfu2018} looks for a lightest fault. In both cases the weight of the class is certified up to the interval between the packing and the explicit fault, and we call a bound exact only if the two coincide. For $k$ observables, Theorem~\ref{thm:b} needs $k$ packings and not one for each of the $2^k-1$ other classes. Linear programming with cuts of this type has a long history in decoding
+of classical codes~\cite{feldman2005,zhang2012}.
+
+\section{Measurements}\label{sec:results}
+
+\paragraph{Setup.} Simulations use the rotated surface-code memory experiment of Stim~1.16.0~\cite{gidney2021stim} with all four noise parameters equal to
+$p$; $Z$ basis and $d$ rounds unless stated. The model is Stim's graphlike decomposition. The script that reads it merges mechanisms with the same detectors and the same observables as independent events, before the model file is written; mechanisms that differ in an observable stay separate, and the checker itself merges nothing. A probability of $\frac12$ gives weight zero, and larger ones are refused. The decoder is
+PyMatching~2.4.0~\cite{higgott2025sparse} on the same integer weights. Lean is 4.37.1, the generator is compiled with \texttt{g++ -O2}. The machine is a 4-core cloud virtual machine (Intel Xeon, 2.30\,GHz).
+Seeds are fixed in the scripts. Targets mentioned below come from a project plan that was not publicly registered, so they should be read as descriptive.
+
+\subsection{Tightness and verdicts}
+
+\begin{table}[ht]\centering\small
+\caption{Simulated shots, 100\,000 with non-empty syndrome per row. ``Empty'': share of empty syndromes among all sampled shots. The verdicts \emph{correct}
+and \emph{radius} add up to all shots; every \emph{radius} is a tie. ``Transfers'': share of shots whose \emph{correct} verdict holds for the unrounded weights by Theorem~\ref{thm:q}.
+$|e|$: mean size of the decoder's fault. ``Errors'': predictions that differ from the simulated truth.}\label{tab:tight}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rlrclrrrrrr@{}}\toprule
+$d$ & $p$ & rounds & basis & step $\sigma$ & empty (\%) & \emph{correct} & \emph{radius} & transfers (\%) & $|e|$ & errors\\\midrule
+\tabinput{tab_tight.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+A bound is called tight if it equals the weight of an explicit fault in the class that it bounds. We check syndrome, class and weight of that fault with a
+few lines of separate code. Such a pair of fault and packing proves both optimal, so no reference decoder is needed. All \TightShots\ shots of
+Table~\ref{tab:tight} were tight in this sense, for the opposite class and for the decoder's own fault. As cross-checks, the class minima agreed in every shot with PyMatching on a graph
+in which the observable is a detector; this is a second reduction but not an independent program, since the decoder uses the same library. They also agreed with the integer programming solver
+HiGHS~\cite{huangfu2018}, which shares no code with either, on \IlpShots\ shots ($d=3$, 5 and 7).
+
+The empty syndrome needs one certificate per model, which can be reused: the distance certificate below shows that \emph{not flipped} is
+\emph{correct}. All logical errors in Table~\ref{tab:tight} occurred in shots with verdict \emph{correct} or in ties. They are failures of minimum-weight decoding, not of the decoder program.
+
+\paragraph{Random small models.} For \HyperModels\ random models with 2 to 4 detectors, 4 to 9 mechanisms on up to four detectors and two observables we computed best packings by integer programming and passed them to the
+checker. The bounds equalled the brute-force minima in all \HyperExact\ cases in which both classes were possible. This tests the checker on hyperedges and on two
+observables. Section~\ref{sec:beyond} treats larger models.
+
+\subsection{Post-selection with unrounded weights}
+
+Table~\ref{tab:post} accepts a shot if the verdict is \emph{correct} and the gap is at least $g$. The columns ``integer'' use the gap of the rounded model, as a user would who ignores the
+rounding. The columns ``reduced'' use the bound of Theorem~\ref{thm:q}, which is proven for the unrounded weights. Ties and \emph{wrong} verdicts are never accepted.
+With $\sigma=0.1$ the deduction $0.1\,|e|$ costs acceptance; with $\sigma=0.001$ it is negligible. The columns also show that ignoring the rounding is not harmless: at $d=3$ and $g=4$ the integer gap with $\sigma=0.1$ accepts \PostInt\,\% of the shots, but the nearly sharp bound with $\sigma=0.001$ confirms a gap of 4 for only \PostFine\,\%. So for at least \PostDiff\ percent of all shots the integer gap claims more than is proven for the unrounded weights. The reduced bound with $\sigma=0.1$ errs on the safe side and accepts \PostCoarse\,\%. A fine step costs only a few digits per number in the certificate, so there is no
+reason to use a coarse one when real weights matter.
+
+\begin{table}[ht]\centering\small
+\caption{Post-selection on the gap (natural-log units), $p=3\cdot10^{-3}$: accepted share of the 100\,000 shots in percent, and logical errors among them.}\label{tab:post}
+\begin{tabular}{@{}rrrrrrrrrrrrr@{}}\toprule
+ & \multicolumn{6}{c}{$d=3$} & \multicolumn{6}{c}{$d=5$}\\\cmidrule(lr){2-7}\cmidrule(l){8-13}
+ & \multicolumn{2}{c}{integer, 0.1} & \multicolumn{2}{c}{reduced, 0.1} & \multicolumn{2}{c}{reduced, 0.001} & \multicolumn{2}{c}{integer, 0.1} & \multicolumn{2}{c}{reduced, 0.1} & \multicolumn{2}{c}{reduced, 0.001}\\
+$g$ & \% & err. & \% & err. & \% & err. & \% & err. & \% & err. & \% & err.\\\midrule
+\tabinput{tab_post.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Decoder faults}
+
+Table~\ref{tab:faults} runs faulty decoders against the unchanged reference model. In every case the shots whose prediction lies in the other class
+were proven \emph{wrong}, and no other shot was. The checker judges predictions and not decoders: a stale or greedy decoder is often right, and those shots are \emph{correct}. The last two rows attach
+certificates to the wrong shot. These are valid files with valid hashes, and nearly all are rejected because parities or syndromes do not fit. Four foreign certificates did fit their new shots. All four predictions lie in the class of the lightest fault, and the verdict was \emph{correct}. The four tied shots of that row were rejected. No tie ever received \emph{correct} or \emph{wrong}.
+
+\begin{table}[ht]\centering\small
+\caption{Injected faults, $d=5$, $p=3\cdot10^{-3}$, \FaultShots\ shots each. The shots are grouped by where the prediction lies according to explicit lightest faults: only in the predicted class, only in the other class, or in both (tie). Within each group the columns count verdicts;
+combinations without a column did not occur. The faults are defined in \texttt{python/faults.py}.}\label{tab:faults}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & \multicolumn{2}{c}{lightest in class} & \multicolumn{2}{c}{lightest outside} & \multicolumn{2}{c}{tie}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Fault & \emph{correct} & rejected & \emph{wrong} & rejected & \emph{radius} & rejected\\\midrule
+\tabinput{tab_faults.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hardware data from 2022: auditing published predictions}\label{sec:hw}
+
+Google's 2022 surface-code data set~\cite{google2023} contains the detection events of \HWexps\ experiments on a superconducting processor, with 50\,000 shots each, a detector error model for each,
+and the predictions that several decoders made at the time. According to its documentation, PyMatching was configured with the model
+\texttt{circuit\_detector\_error\_model.dem}. We audited its published predictions against that model for all \HWshotsM\ million shots, with $\sigma=0.001$.
+
+\begin{table}[ht]\centering\small
+\caption{Published PyMatching predictions at $d=5$, both bases together (100\,000 shots per row), and the $d=3$ experiments in total. ``Fired'': mean number of fired detectors. ``Real'': the \emph{wrong} verdict
+holds for the unrounded weights. ``Open'': neither verdict transfers to the unrounded weights. Errors: disagreement with the measured observable, for the published predictions and for PyMatching~2.4.0.}\label{tab:hw}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+ & & & \multicolumn{2}{c}{\emph{wrong}} & & & \multicolumn{2}{c}{logical errors}\\\cmidrule(lr){4-5}\cmidrule(l){8-9}
+rounds & shots & fired & integer & real & \emph{radius} & open (\%) & published & v2.4.0\\\midrule
+\tabinput{tab_hw.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+Every bound was tight and no certificate was rejected. In \HWwrongReal\ shots the published prediction is proven not to be in the class of the lightest fault for the unrounded weights
+(Table~\ref{tab:hw}). The rate grows with the number of fired detectors and reaches \HWworstPct\,\% at $d=5$ with 25 rounds. PyMatching~2.4.0, applied to the same
+model, differs from the published prediction in every one of these shots.
+
+The likely cause is not a mistake in the experiment but an approximation. PyMatching~0.x matched each fired detector only to its 30 nearest ones unless told otherwise~\cite{higgott2022}. We replayed the two experiments with $d=5$
+and 25 rounds with PyMatching~0.7.0. With this default it differs from the published predictions in \LegLocal\ of 100\,000 shots; with exact matching it differs in \LegExact. The deviations are thus largely explained by the 30-nearest-neighbour approximation; the cause of the small remainder is not known. The consequence
+for the logical error rate is negligible (last two columns), because the margins are small: of the \WrongTwentyFive\ unrounded \emph{wrong} predictions at 25 rounds, \WrongErrPct\,\% were logical errors, so the opposite answer would hardly have been better. That is the point of the example: aggregate
+error rates do not reveal that some predictions are not what the decoder is documented to compute, and per-shot verdicts do.
+
+The verdicts are relative to the model. The data set's ``correlated matching'' decoder deliberately optimises something else. At 25 rounds \CorrPct\,\% of its predictions are
+\emph{wrong} with respect to the same model, and it makes fewer logical errors (\CorrErr\ against \PymErr\ in 100\,000). \emph{Wrong} means ``not the class of this model's lightest fault'' and no more.
+
+\subsection{Hardware data from 2024: current decoders}\label{sec:hw24}
+
+The data of the later 105-qubit experiment~\cite{google2024} contain memory experiments at distance 3 (nine patches), 5 (four) and 7 (one), in both bases, with \GtRoundsN\ lengths from 1 to 250 rounds. We used
+\GtExps\ experiments, with all 50\,000 shots up to 50 rounds and the first 10\,000 beyond. The reference is the graphlike decomposition of the published model with the prior called ``RL optimised'', and for distance 7 also the one called ``SI1000''. That makes \GtPairs\ pairs of experiment and model and \GtShots\ pairs of shot and model. The step is $10^{-6}$. Packings come from PyMatching's duals
+(Section~\ref{sec:duals}). One certificate per shot shows which class contains all lightest faults, and that decides the predictions of every decoder.
+
+\begin{table}[ht]\centering\small
+\caption{Google's 2024 data, RL-optimised prior, both bases and all patches of a distance together. Share of predictions, in percent, that are proven not to lie in the class of the lightest fault of the decomposed model, and share of logical errors. PM: PyMatching~2.4.0; corr.: its two-pass correlated mode, run by us;
+the last three are published predictions. A dash means that no predictions are published.}\label{tab:hw24}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrrrrrrrrr@{}}\toprule
+ & & & \multicolumn{5}{c}{\emph{wrong} for the decomposed model (\%)} & \multicolumn{5}{c}{logical errors (\%)}\\\cmidrule(lr){4-8}\cmidrule(l){9-13}
+$d$ & rounds & shots & PM & corr. & corr. & Harmony & Libra & PM & corr. & corr. & Harmony & Libra\\
+ & & & & ours & publ. & publ. & publ. & & ours & publ. & publ. & publ.\\\midrule
+\tabinput{tab_hw24.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+All \GtShots\ bounds were exact, up to \GtDets\ detectors. No prediction of PyMatching~2.4.0 was \emph{wrong}; in \GtOpen\ shots the margin was too small for a statement about the unrounded weights. For \CrossExps\ experiments (\CrossShots\ shots) we repeated the analysis with certificates from our separate generator, and all counts agreed. The 30-neighbour rule that caused the deviations of Section~\ref{sec:hw}
+is gone. In a separate run we compared PyMatching with Fusion Blossom~0.2.13~\cite{wu2023fusion} on \ScanShots\ shots. They differ on \ScanDiff. All of these shots are ties or near-ties: even with a step of $10^{-12}$ no margin above $\ScanMargin$ is proven for either answer.
+
+The other decoders deliberately do not look for the lightest fault of the decomposed model. Table~\ref{tab:hw24} measures how often this matters. At distance 7 and \GtLongR\ rounds between \GtLongLo\ and \GtLongHi\ percent of their decisions differ from what the decomposed
+model supports, and yet they make fewer logical errors. This is the clearest form of a point made above: \emph{wrong} is a statement about a model, and here the decomposed model, not the decoder, is what falls short.
+
+\paragraph{Post-selection with confidence intervals.} Table~\ref{tab:post24} accepts a shot if the proven gap for the unrounded weights is at least $g$. The thresholds were fixed before the runs. The intervals are exact binomial (Clopper--Pearson) intervals at level $1-0.05/6$ each, so that by Bonferroni's inequality all six
+in one column hold together with probability at least 95\,\%, provided the shots are independent and identically distributed. Pooled patches, drift and leakage weaken that assumption, so we show only single experiments. The proof covers the gap; the error rate remains a statistical statement, and the two should not be confused.
+
+\begin{table}[ht]\centering\small
+\caption{Post-selection on the proven gap, distance 7, basis $X$, RL-optimised prior: accepted share, observed logical error rate among accepted shots and simultaneous 95\,\% interval, all in percent.}\label{tab:post24}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrlrrlrrl@{}}\toprule
+ & \multicolumn{3}{c}{10 rounds} & \multicolumn{3}{c}{30 rounds} & \multicolumn{3}{c}{50 rounds}\\\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+$g$ & acc. & err. & interval & acc. & err. & interval & acc. & err. & interval\\\midrule
+\tabinput{tab_post24.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Hardware data from a device with defects}\label{sec:nh}
+
+A surface-code experiment on IBM's 120-qubit Nighthawk processor~\cite{drouet2026} studies defective qubits and couplers. Its data contain \NhExps\ memory and stability experiments with \NhShots\ shots, noisy circuits built from calibration data, and the detection events, but no predictions. We decoded
+them with PyMatching~2.4.0 and Fusion Blossom on the same decomposed models.
+
+\begin{table}[ht]\centering\small
+\caption{Nighthawk data by figure of~\cite{drouet2026}. ``Tie'': both classes contain a lightest fault. ``Open'': no statement for the unrounded weights, ties included.}\label{tab:nh}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+ & & & \multicolumn{2}{c}{\emph{wrong}} & & \\\cmidrule(lr){4-5}
+Experiments & number & shots & PyMatching & Fusion Blossom & tie & open\\\midrule
+\tabinput{tab_nh.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+Every bound was tight. Two findings show what a per-shot check is for.
+
+\emph{Merged parallel edges.} In two stability experiments, \NhWrong\ predictions of PyMatching are proven \emph{wrong}, while Fusion Blossom is \emph{correct} on all of them. Their models contain parallel edges: mechanisms with the same detectors but different effect on the observable. When a matching graph is
+built with \lean{Matching.from\_detector\_error\_model}, PyMatching merges parallel edges and keeps the observables of the first one, so the merged edge can carry the effect of the less likely mechanism. This is documented behaviour with a stated rationale: a code with such edges has distance 2 at most. The certificates show on which shots it changes the decision.
+The published analysis builds its matching graphs with the same call for these experiments.
+
+\emph{Decisions without support.} In \NhTieExps\ experiments every single shot is a tie. Their models describe the defective components by mechanisms of probability $\frac12$, which have weight zero, and an undetected combination of them flips the observable. Matching returns an answer for each shot, but the model supports neither class. A logical error rate
+near one half would suggest this. The certificates prove it, shot by shot.
+
+\subsection{Decisions that hold for a range of models}\label{sec:robustres}
+
+\paragraph{Two priors for one processor.} The 2024 data give two models for each experiment. Between them lies a wide range: at 13 rounds the box has a median width of \RbWidth\ at a median weight of \RbWeight, after rescaling by the factor \RbFactor. Table~\ref{tab:robust} counts the decisions that Theorem~\ref{thm:robust} proves for \emph{all} models in the box.
+
+\begin{table}[ht]\centering\small
+\caption{Robust verdicts for the box between the RL-optimised and the rescaled SI1000 model at distance 7. Percent of shots. ``Unscaled'': the same box without the common factor. This column rests on the first 1000 shots of each row. ``Simple'': lightest fault of the class at $h$ against lightest fault of the other class at $l$. ``Differ'': shots on which the two models themselves make different decisions.}\label{tab:robust}
+\begin{tabular}{@{}lrrrrrrrrr@{}}\toprule
+ & & & \multicolumn{4}{c}{box with common scale} & unscaled & simple & \\\cmidrule(lr){4-7}\cmidrule(lr){8-8}\cmidrule(lr){9-9}
+basis & rounds & shots & \emph{correct} & \emph{wrong} & \emph{refutable} & undecided & \emph{correct} & bound & differ\\\midrule
+\tabinput{tab_robust.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+After 13 rounds \RbBox\,\% of the decisions are proven for the whole box. Both ingredients matter: without the common scale the share falls to \RbNoFactor\,\%, and the simple bound, which ignores that shared mechanisms cancel, proves only \RbSimple\,\%.
+On the shots where the two models disagree no robust certificate exists, as it must be. The share falls with the number of rounds, to \RbLongLo--\RbLongHi\,\% at 90. A box that treats every mechanism separately allows more and more combinations of worst cases as the history grows.
+
+Table~\ref{tab:releps} gives the same kind of verdict for a uniform relative uncertainty of a single model: a few percent are harmless in short experiments and decisive in long ones.
+
+Robustness is related to the gap but not the same. At 13 rounds a decision with a gap of \RbNotGap\ is not robust and one with a gap of \RbGap\ is. The \RbRest\,\% of shots without a robust \emph{correct} verdict contain \RbErrRest\,\% of the logical errors (\RbErr\ in total, \RbErrRobust\ among the robust shots). For post-selection this is no
+advantage: keeping the same number of shots with the largest gaps leaves \RbErrGap\ errors. What the robust verdict adds is not a lower error rate but a proven statement that does not depend on which of the models is right.
+
+\begin{table}[ht]\centering\small
+\caption{Relative uncertainty: every weight may vary independently by the given percentage around the RL-optimised model. Percent of shots with a \emph{correct} verdict for the whole box, first 1000 shots, distance 7, basis $X$.}\label{tab:releps}
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+rounds & 1\,\% & 2\,\% & 5\,\% & 10\,\% & 20\,\%\\\midrule
+\tabinput{tab_releps.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Radius of a decision.} The same tool with boxes of growing size brackets how much independent change a decision tolerates (Table~\ref{tab:radius}). At 13 rounds the median decision survives every change of the weights by up to \RaHeld\,\%, and for the median decision there is a model within \RaBroken\,\% that reverses it. The remaining factor between the two numbers is the price of single certificates discussed in Section~\ref{sec:robust}, and of a search for counterexamples that is only heuristic. As a rule for post-selection the certified radius is no better than the gap. At equal numbers of kept shots the error counts are close for small radii, and for larger ones the gap wins (\RaErr\ errors against \RaErrGap\ at \RaErrAt\,\%). A likely reason is that the radius relates the gap to the total weight of the faults involved, and so also depends on the number of detection events.
+
+\begin{table}[ht]\centering\small
+\caption{Robustness radius, distance 7, RL-optimised model. For each radius $r$, percent of shots whose decision is proven for all weights within a factor $1\pm r$, and percent for which a model in that range is proven to exist where it is wrong. 10\,000 shots at 1 round, 50\,000 at 13 and 5000 at 30, for each basis. For 13 rounds and basis $X$ also the logical errors among the proven shots, and among as many shots with the largest gaps.}\label{tab:radius}
+\setlength{\tabcolsep}{2.9pt}
+\begin{tabular}{@{}rrrrrrrrrrrrrrr@{}}\toprule
+rounds & \multicolumn{4}{c}{1} & \multicolumn{4}{c}{13} & \multicolumn{4}{c}{30} & \multicolumn{2}{c}{13}\\\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}\cmidrule(l){14-15}
+ & \multicolumn{2}{c}{$X$} & \multicolumn{2}{c}{$Z$} & \multicolumn{2}{c}{$X$} & \multicolumn{2}{c}{$Z$} & \multicolumn{2}{c}{$X$} & \multicolumn{2}{c}{$Z$} & \multicolumn{2}{c}{errors, $X$}\\
+$r$ & held & broken & held & broken & held & broken & held & broken & held & broken & held & broken & radius & gap\\\midrule
+\tabinput{tab_radius.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{All models between the two priors.} Table~\ref{tab:path} replaces the box by the path from one prior to the other (Theorem~\ref{thm:path}). The picture changes completely. Of \PaShots\ decisions at all \PaLengths\ lengths, of which the table shows \PaShown, all but \PaOpen\ are settled, and even at \PaRounds\ rounds \PaLong\,\% are proven for every model on the path, while the box proves hardly any already at 90. So the low shares in the box say little about the decisions. They come from letting the weights of every round move independently. A single fault is enough for nearly all proofs in short experiments; long ones need several. The refuted decisions are mostly those on which the two priors themselves disagree; \PaInside\ further ones agree at both ends and fail in between, which testing the two models alone would not show.
+
+\begin{table}[ht]\centering\small
+\caption{Decisions along the path between the two priors, distance 7, at \PaShown\ of the \PaLengths\ lengths that we ran; the totals in the text cover all of them. ``Several'': \emph{constant} shots whose proof needs more than one fault. ``Ends'': the two priors disagree. ``Inside'': the decision is refuted although both priors support it. Times are per shot, generation and check; size of a certificate in kilobytes.}\label{tab:path}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}\toprule
+ & & & \multicolumn{4}{c}{percent of shots} & \multicolumn{2}{c}{shots} & & \multicolumn{2}{c}{ms}\\\cmidrule(lr){4-7}\cmidrule(lr){8-9}\cmidrule(l){11-12}
+basis & rounds & shots & \emph{constant} & several & \emph{refutable} & undecided & ends & inside & kB & gen. & check\\\midrule
+\tabinput{tab_path.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Calibration drift.} A set of repetition-code experiments on three IBM processors~\cite{stein2026} comes with calibration snapshots of the devices but without error models. We built one for every chain of qubits and each logical state: depolarising noise after gates with the reported error rates, readout and reset
+flips, and relaxation of idling data qubits. \emph{All verdicts in this part and in Table~\ref{tab:ibm} are relative to this model of ours.} It is crude. The observed detection rate is \IbmFireLo\ to \IbmFireHi\ times the predicted one (5th to 95th percentile over chains), and the logical state 1 fires more often than 0, as energy relaxation would suggest. What the experiment can show is how much the decisions depend on which calibration one uses.
+
+\begin{table}[ht]\centering\small
+\caption{IBM repetition-code data, models built from calibration data. ``Certified'': shots, all with tight bounds. The box contains the models from all snapshots of the device in the data; robust verdicts for the first 500 shots per chain and state. Percent of these shots; the last two columns count logical errors among them and among the robust ones. ``Differ'': some snapshot gives another decision than the one used.}\label{tab:ibm}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrrrrrrr@{}}\toprule
+ & & & & \multicolumn{5}{c}{box over all snapshots} & \multicolumn{2}{c}{logical errors}\\\cmidrule(lr){5-9}\cmidrule(l){10-11}
+$d$ & jobs & certified & PM \emph{wrong} & shots & \emph{correct} & \emph{refutable} & undecided & differ & all & in \emph{correct}\\\midrule
+\tabinput{tab_ibm.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+In all (Table~\ref{tab:ibm}), \IbmShots\ shots of \IbmJobs\ experiments were certified (\IbmSkipped\ combinations of chain and state were left out because a gate is reported as unusable on that day). PyMatching and Fusion Blossom make the same decision on every one. The box over all snapshots spans up to \IbmSnaps\ calibrations and \IbmDays\ days. Between \IbmRobLo\ and \IbmRobHi\ percent of the decisions
+are proven for the whole box. So for this code and this kind of model the age of the calibration rarely matters for a single decision, and the certificates tell on which shots it can. These few shots carry a large part of the logical errors at the larger distances (last columns). As above, the reason is that they are the close calls. Two experiments with distance 9 are left out of the error counts: by the stored circuits all data qubits are flipped once more than the recorded bits show, so nearly every shot would count as an error. Their detection events are unaffected.
+
+\subsection{Beyond matching: colour code and several observables}\label{sec:beyond}
+
+\paragraph{Colour code.} In the colour-code data of the same group~\cite{google2024color} one mechanism can touch up to \ColBig\ detectors, so there is no matching problem. We audited the published predictions against the published undecomposed models with the packings of Section~\ref{sec:lp}.
+
+\begin{table}[ht]\centering\small
+\caption{Colour code, published predictions, relative to the published model with the stated prior. ``Proven'': shots with a proven lightest class for the unrounded weights. ``Exact'': shots whose gap is known exactly; for the others an interval is given by packing and explicit fault. Simplex is the integer-programming decoder of the data set, run by its authors with the same prior. The last three columns count \emph{wrong} predictions among the proven shots. Both bases and all patches of a distance together.}\label{tab:colour}
+\begin{tabular}{@{}rrlrrrrrrr@{}}\toprule
+$d$ & rounds & prior & exper. & shots & proven & exact & simplex & Chromobius & neural\\\midrule
+\tabinput{tab_colour.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:colour} shows the result. Of \ColShots\ shot-and-model pairs \ColProven\ have a proven lightest class. For the other \ColOpen\ the gap is at most \ColOpenMax, but its sign is not settled. The simplex decoder, which is described as an integer program for the most likely error, agrees with its own model's lightest class except on \ColSimplex\ shots. On \ColSimplexBig\ of these a fault of the other class is proven to be lighter by more than 0.5, and in one case by \ColSimplexMax, which numerical tolerances do not explain. To exclude a mistake of ours, we took all \ColRecheck\ such shots at distance 3, whatever their margin, read the published model files again with separate code, and recomputed syndrome, class and weight of the lighter fault from the text of the file; all agreed. These models contain no two mechanisms with equal detectors, so merging plays no role, and for the \ColPriors\ such shots of one experiment (basis $X$, 7 rounds) none of the other published priors reproduces all predictions. We do not know the cause. The decoder may have used a model that differs from the published one, or may have stopped before the optimum. Chromobius and the neural network solve other problems, and their deviations are no defects. In one group of these experiments (distance 5, basis $X$, 3 rounds) all published decoders have logical error rates above one half. That concerns the recorded observable, not our verdicts.
+
+\paragraph{Several observables.} Table~\ref{tab:multi} covers the toric code, whose two observables cannot be treated by boundary splitting, and the $[[72,12,6]]$ bivariate-bicycle code~\cite{bravyi2024} with all twelve observables, under phenomenological noise. The prediction is the class of a lightest fault. A \emph{correct} verdict says that all lightest
+faults agree with it in \emph{every} observable, that is, it excludes all other classes, 4095 for the second code.
+
+\begin{table}[ht]\centering\small
+\caption{Several observables, independent flips of data qubits and check outcomes with probability $p$. ``Tie'': the best packing equals the weight of the explicit fault, so that a fault of another class of the same weight cannot be excluded. ``Open'': the packing is smaller. Times in ms per shot, processor time.}\label{tab:multi}
+\begin{tabular}{@{}lrrrrrrrrr@{}}\toprule
+code & observables & rounds & $p$ & shots & \emph{correct} & tie & open & search & check\\\midrule
+\tabinput{tab_multi.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+Nearly all shots that are not \emph{correct} are ties, in which no decoder could be proven right. On the few open shots the linear program ends below the weight of the lightest fault. Twelve packings, one for each observable, thus take the place of a comparison with all other classes. Under circuit-level noise we expect more open shots, but have not tested it (Section~\ref{sec:limits}).
+
+\subsection{Cost}\label{sec:cost}
+
+\begin{table}[ht]\centering\small
+\caption{Cost per shot in \textmu s for the same shots. Decoding, generation and checking of a shot are each measured five times and the median is kept; the table shows median and mean over shots, for checking also the 99th percentile. Total:
+median of the sum. Ratios: check over decoding, median over median and mean over mean. All verdicts were \emph{correct}. Ratios above the target of 100 are bold.}\label{tab:time}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}\toprule
+ & & & \multicolumn{2}{c}{decode} & \multicolumn{2}{c}{generate} & \multicolumn{3}{c}{check} & total & \multicolumn{2}{c}{ratio}\\\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}\cmidrule(lr){11-11}\cmidrule(l){12-13}
+$p$ & $d$ & shots & med. & mean & med. & mean & med. & mean & 99\,\% & med. & med. & mean\\\midrule
+\tabinput{tab_time.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What is measured.} The checker's time for a shot covers reading its certificate lines, parsing and checking. Process start, reading and hashing the model and the shots, and the row table are done once per
+batch and not included. The generator's time excludes shortest paths, computed once per model, and file output. A decoding time is the time for a batch of 100 copies of the shot, divided by 100, which makes the overhead
+of the Python call negligible but favours the cache. In an ordinary batch of different shots the mean decoding time was \BatchLo\ to \BatchHi\ times larger. Bootstrap intervals (95\,\%) for the medians of the check are at most \CIpct\,\% wide on either side;
+they cover the choice of shots and not the variation of a shared machine between runs, which in our experience can reach a factor of about 1.5.
+
+\paragraph{Result.} The plan's target was a check of at most 100 decoding times for $d\le11$ and $p\le10^{-3}$. It is met in the median for $d=3$ at both rates and for $d=5$ and $d=11$ at $p=10^{-3}$, and missed in the other six cases, by up to a factor of \RatioWorst. The low ratio at $d=11$ reflects slower decoding, not faster checking. In absolute terms a check takes at most \CheckMax\,\textmu s in the median, and the generator, which solves its own matching problem,
+takes longer than the checker from $d=\GenDom$ on. The tool is suited to auditing recorded data, not to decoding in real time.
+
+\begin{table}[ht]\centering\small
+\caption{Certificates from PyMatching's own duals compared with the separate generator, same shots, means per shot in \textmu s. ``Decode'': one decoding inside our program, with the opposite value of the observable. ``Write'': reading the regions and writing the packing. Ratio: decoding, writing and checking together, divided by decoding.}\label{tab:duals}
+\begin{tabular}{@{}rrrrrrrrr@{}}\toprule
+ & & & \multicolumn{3}{c}{from PyMatching} & \multicolumn{2}{c}{separate generator} & \\\cmidrule(lr){4-6}\cmidrule(lr){7-8}
+$p$ & $d$ & shots & decode & write & check & generate & check & ratio\\\midrule
+\tabinput{tab_duals.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Using the decoder's duals.} Table~\ref{tab:duals} shows the effect of Section~\ref{sec:duals}. All bounds are exact, as before. Producing a certificate becomes \DualGainLo\ to \DualGainHi\ times cheaper than with the separate generator, and most of the remaining time is the decoding itself. Decoding, writing and checking together take \DualTotalLo\ to \DualTotalHi\ times as long as decoding alone. These are single decodings of different shots inside one program, so the ratios should not be
+compared with those of Table~\ref{tab:time}, whose decoding time is measured on batches of identical shots.
+
+\begin{table}[ht]\centering\small
+\caption{Effect of the chain sweep on the same shots, $p=10^{-3}$: one chain where useful, or trees only. The column ``verified part'' excludes reading and parsing. Last columns: size of the two certificates in bytes, mean over the quarter of the shots with the fewest and the most fired detectors.}\label{tab:abl}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rrrrrrrrrrrr@{}}\toprule
+ & \multicolumn{3}{c}{with chain} & \multicolumn{2}{c}{trees only} & \multicolumn{2}{c}{bytes per shot} & \multicolumn{2}{c}{syndrome} & \multicolumn{2}{c}{opposite bit}\\\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(l){11-12}
+$d$ & median & 99\,\% & verified part & median & 99\,\% & chain & trees & few & many & few & many\\\midrule
+\tabinput{tab_abl.tex}\bottomrule
+\end{tabular}
+\end{table}
+
+The chain sweep reduces the median check time by a factor of \AblLo\ to \AblHi\ (Table~\ref{tab:abl}). Syndrome certificates grow with the number of fired detectors, opposite-bit certificates do not: a bound for
+the opposite class has to block every logical path through the space-time volume, however quiet the shot.
+
+\subsection{Distance of the decomposed model}
+
+With unit weights and the empty shot, the checker proves that the graphlike model of the $d$-round circuit has distance at least $d$, for $d=3,5,\dots,13$ (at $d=13$: \DistMechs\ mechanisms, \DistBytes\ bytes, \DistMs\,ms). An explicit undetected fault of size $d$ that flips the observable
+shows that the bound is attained. This concerns Stim's decomposed model. In the undecomposed model one mechanism may equal two components, so its distance can be smaller.
+
+\section{Related work}\label{sec:related}
+
+We searched the web, arXiv and code repositories in December 2026. The search was not exhaustive, and of several works we read only parts.
+
+\begin{table}[ht]\centering\small
+\caption{Comparison with the closest works, as far as we could establish from the texts and repositories. ``Not found'' means that we did not find it, not that it does not exist.}\label{tab:related}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.2cm}@{}}\toprule
+ & QecCert & oneq-certificates~\cite{philbrick2026} & Banfi et al.~\cite{banfi2026}\\\midrule
+question per shot & is the predicted class that of the lightest faults? & is the correction of minimum weight? & does lightest-fault decoding hit the sampled class?\\
+class of all lightest faults & every shot & shown for a sample of shots & every shot, with a tolerance\\
+wrong prediction proven wrong & yes & not found & not the aim\\
+gap bound & yes & not found & implicit in class bounds\\
+arithmetic of the check & integers & exact rationals & floating-point solver bounds\\
+checker proven sound & yes, class and gap & yes, minimum weight; not for the class & no\\
+hyperedges, several observables & colour code $d\le5$; $[[72,12,6]]$ with phenomenological noise & yes, also large qLDPC circuits & yes, also large qLDPC circuits\\
+range of models from one certificate & yes, proven & not found & not found\\
+hardware data & yes & yes & not found\\
+distance bounds & same format, graphlike models & yes, also for large qLDPC circuits & no\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Certificates for decoders.} The closest work is Philbrick's \emph{oneq-certificates}~\cite{philbrick2026}, a repository with
+several manuscripts. The first certifies matching corrections by $T$-odd cut packings, checked in exact rational arithmetic to within $10^{-6}$ of
+optimal, on simulated and on hardware shots. The second does the same for BP-OSD on
+bivariate-bicycle codes, with linear-programming duals and branching trees. It notes that optimality does not settle the logical class and shows, on a sample of
+shots, how lower-bound trees on the system augmented by a logical bit certify that all optima share it. The same tree checker serves for a distance bound. That checker is tested but not formally verified. The Lean
+checker \lean{OneqCert} in the repository is proven to accept only minimum-weight corrections. A third manuscript certifies circuit-level distances with a calculus proven
+sound in Lean. So neither a Lean-verified per-shot checker, nor class certificates, nor one checker for shots and distance is new by itself. What we add is a \emph{verified} checker for the class, for wrong predictions and for the gap,
+including unrounded weights, at a cost that allows millions of shots to be audited.
+
+Banfi et al.~\cite{banfi2026} bound the minimum cost in the true and in the competing classes for quantum LDPC codes and thereby decide per shot whether
+non-degenerate maximum-likelihood decoding succeeds. Their lower bounds rest on floating-point solvers, and
+we found no stored dual certificates. Krishnamoorthy et al.~\cite{krishnamoorthy2026} certify degenerate maximum-likelihood
+decisions, a different and harder objective. Wu et al.~\cite{wu2025} give a decoder for
+hypergraphs that returns a dual bound with each solution; such duals are natural input for a checker like ours. The \emph{qldpc-cert}
+package~\cite{arndt2026} lets the Lean kernel check, for single runs under code-capacity noise, whether a correction is equivalent to the
+known injected error.
+
+\paragraph{Gap and soft output.} The complementary gap is used in~\cite{gidney2025yoked}, and faster soft outputs are given in~\cite{meister2024}.
+Shirgure and Niu~\cite{shirgure2026} compute fast lower bounds on the gap of a matching decoder; we read only the abstract, which
+mentions no certificate or formal proof.
+
+\paragraph{Uncertain models.} Molavi et al.~\cite{molavi2026} verify decoders formally and also bound their accuracy when physical error rates drift. Aitchison et al.~\cite{aitchison2026} analyse decoding with wrong or incomplete knowledge of the noise, and Hoyt et al.~\cite{hoyt2026} use
+the mismatch between shot and model as a signal for post-selection, partly on the same IBM data as we do. These works concern average performance or statistics. We found none that proves for a single shot that its decision is the same for all models in a range.
+
+\paragraph{Formal verification.} Alkassar et al.~\cite{alkassar2014} verified checkers for certifying graph algorithms with VCC and Isabelle/HOL,
+among them one for maximum-cardinality matching. Abdulaziz and Mehlhorn~\cite{abdulaziz2024} proved the blossom algorithm itself correct, and
+IsaGraphLib~\cite{abdulaziz2026} includes weighted matching. Song et al.~\cite{song2026} verified a Lean checker for
+mixed-integer programming certificates, which could in principle express our bounds in a general and larger format. For quantum error
+correction, formal work has addressed code parameters~\cite{ehatamm2026} and programs~\cite{huang2025}. Shen and
+Zhong~\cite{shen2026} test decoder libraries for conformance, without certificates.
+
+\section{Limitations}\label{sec:limits}
+
+\begin{itemize}
+\item \emph{Scope.} Beyond graphs the checker is sound, but certificates that close the gap need not exist. The largest examples here are a colour code of distance 5 and a code with twelve observables under phenomenological noise. Circuit-level noise for such codes at larger distance is untested, and the obstacle is the search and not the check. Under circuit-level noise a mechanism touches more detectors and the number of mechanisms grows with every round, so each linear program is larger, needs more generated rows, and more often ends in a fractional point. Its bound then stays below the lightest fault, and the shot remains \emph{radius} unless the search branches, which our certificates cannot express.
+\item \emph{Model.} Every verdict is relative to the supplied model. For matching this is the decomposed model, which treats correlated errors as independent and can change distances. For the IBM repetition code we built the models ourselves, and they describe the devices only roughly.
+\item \emph{Families of models.} A box lets every weight vary independently, so \emph{refutable} may refer to a model that never occurs. A path covers one direction of joint change, between two models that somebody has to supply; real drift need not follow it. In both cases \texttt{undecided} claims nothing, the ranges are inputs that we do not verify, and nothing is said about models with other mechanisms, with leakage, or with a different structure.
+\item \emph{Trust.} Parser, main program, SHA-256, Lean's compiler and runtime, and for unrounded weights the rounding script, are tested but not verified (Table~\ref{tab:trust}). They, the tests and the analysis scripts behind the tables were written by the same AI system as the proofs and have had no independent human review.
+\item \emph{Definitions.} No independent person has audited the formal definitions. We had no access to a Lean expert. The elementary theorems, the evaluated definitions and the written explanation are meant to make such an audit easy. They were produced by the same AI system
+as the definitions and do not replace it.
+\item \emph{Cost.} The time target is not met everywhere, generation is slower than checking at larger distances, and all times come from a shared machine.
+\end{itemize}
+
+\section{Conclusion}
+
+For matching decoders the question ``is this shot's logical prediction the one the error model supports?'' can be answered with a
+certificate, of at most a few kilobytes for one model and moderate length and up to \PaBytes\,kB for a path over \PaRounds\ rounds, and a checker whose soundness, including the step to unrounded weights, to whole ranges of weights and to all models between two given ones, is a Lean theorem. In all matching models that we tested, in simulation and on hardware up to distance 7 and 250 rounds, the answer was as sharp as the
+model allows. The decoder's own dual variables are sufficient evidence, so a decoder could hand out such certificates for about the price of one more decoding. That decoding is the one with the opposite observable, which at low error rates is far slower than an ordinary one: it has to grow regions across the whole code even when hardly any detector has fired (compare Tables~\ref{tab:time} and~\ref{tab:duals}).
+
+The audits found what averages hide: an approximation in an old library, an effect of merged edges, and experiments whose model carries no information about the logical outcome. They also show the limit of the question itself. The best decoders of the 2024 data disagree with the decomposed model on a large share of long experiments and are right to do so.
+Verdicts for a range of models take a step in that direction, since they name the decisions that do not depend on the exact error rates. Next steps are families with more than one direction of drift, codes with hyperedges at larger distance, and decoders that sum over the faults of a class.
+
+\section*{Data and code availability}
+
+Source code, proofs, raw results and the scripts that produce every table are available at \RepoURL{} and archived at \DOI{} (version 0.4.2).
+The code is under the Apache License~2.0 and this text under CC~BY~4.0. The hardware data~\cite{google2023,google2024,google2024color,stein2026,drouet2026} are published under CC~BY~4.0 by their authors and are not redistributed.
+
+\section*{Acknowledgements and disclosure of AI assistance}
+
+This work was carried out by the author together with Claude, an AI system made by Anthropic, used through Claude Code (model Claude Opus
+5.6). The author supplied the research proposal that this project implements, directed the work, and provided reviews of an earlier version, which led to this one. Claude wrote the Lean definitions and proofs, the checker, the generator,
+the scripts and the tests, ran the experiments, searched the literature, and drafted this text. The proofs are checked
+by Lean's kernel, and the reported numbers come from the scripts in the repository. Neither fact shows that the formal definitions
+say what the text says they do. Review by an AI system is not an independent human audit, and none has been carried out so far. The AI system is not listed as an author; responsibility for the content lies with the author.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{1pt plus 1pt}
+\bibitem{dennis2002} E.~Dennis, A.~Kitaev, A.~Landahl, J.~Preskill. Topological quantum memory. \emph{J. Math. Phys.} 43, 4452--4505 (2002).
+\bibitem{higgott2025sparse} O.~Higgott, C.~Gidney. Sparse Blossom: correcting a million errors per core second with minimum-weight matching. arXiv:2303.15933.
+\bibitem{mcconnell2011} R.~M. McConnell, K.~Mehlhorn, S.~N\"aher, P.~Schweitzer. Certifying algorithms. \emph{Comput. Sci. Rev.} 5, 119--161 (2011).
+\bibitem{alkassar2014} E.~Alkassar, S.~B\"ohme, K.~Mehlhorn, C.~Rizkallah. A framework for the verification of certifying computations. arXiv:1301.7462.
+\bibitem{gidney2025yoked} C.~Gidney, M.~Newman, P.~Brooks, C.~Jones. Yoked surface codes. arXiv:2312.04522.
+\bibitem{meister2024} N.~Meister, C.~A. Pattison, J.~Preskill. Efficient soft-output decoders for the surface code. arXiv:2405.07433.
+\bibitem{edmonds1973} J.~Edmonds, E.~L. Johnson. Matching, Euler tours and the Chinese postman. \emph{Math. Program.} 5, 88--124 (1973).
+\bibitem{philbrick2026} J.~Philbrick. oneq-certificates: independently checkable optimality certificates for quantum error-correction decoders, with accompanying manuscripts. Coherence Energy Labs (2026). \url{https://github.com/coherence-energy-labs/oneq-certificates}.
+\bibitem{mathlib2020} The mathlib Community. The Lean mathematical library. \emph{Proc. CPP 2020}, 367--381.
+\bibitem{gidney2021stim} C.~Gidney. Stim: a fast stabilizer circuit simulator. \emph{Quantum} 5, 497 (2021).
+\bibitem{banfi2026} M.~Banfi, M.~Ferrari, A.~Favano, A.~Tarable, L.~Barletta. Certified non-degenerate maximum-likelihood benchmarking of quantum LDPC decoders. arXiv:2610.28008.
+\bibitem{krishnamoorthy2026} R.~Krishnamoorthy, F.~Gerhardt, J.~Knaute, et al. Certified decoding of quantum LDPC codes. arXiv:2608.25545.
+\bibitem{wu2025} Y.~Wu, B.~Li, K.~Chang, S.~Puri, L.~Zhong. Minimum-weight parity factor decoder for quantum error correction. arXiv:2508.04969.
+\bibitem{arndt2026} J.~Arndt. qldpc-cert, version 0.1.0. Python Package Index. \url{https://pypi.org/project/qldpc-cert/}.
+\bibitem{shirgure2026} S.~Shirgure, S.~Niu. Fast bounds on matching decoder soft output for the surface code. Zenodo (2026). doi:10.5281/zenodo.23860610.
+\bibitem{abdulaziz2024} M.~Abdulaziz, K.~Mehlhorn. A formal correctness proof of Edmonds' blossom shrinking algorithm. arXiv:2412.20878.
+\bibitem{abdulaziz2026} M.~Abdulaziz, T.~Ammer, P.~Lammich, A.~Rimpapa. IsaGraphLib: formally verified efficient graph algorithms in Isabelle/HOL. arXiv:2611.20039.
+\bibitem{song2026} C.~Song, H.~Duong, T.~Nguyen, V.~Ganesh. Verified checker for mixed-integer programming certificates. NeurIPS 2026. \url{https://neurips.cc/virtual/2026/171498}.
+\bibitem{ehatamm2026} M.~Ehatamm, Y.~Lee, X.~Wu, R.~Tao. End-to-end formalization of quantum error correction. arXiv:2605.16523.
+\bibitem{huang2025} Q.~Huang, L.~Zhou, W.~Fang, M.~Zhao, M.~Ying. Efficient formal verification of quantum error correcting programs. arXiv:2504.07732.
+\bibitem{shen2026} J.~Shen, H.~Zhong. Capability-gated conformance testing of quantum error-correction decoder libraries. arXiv:2609.07035.
+\bibitem{google2023} Google Quantum AI. Suppressing quantum errors by scaling a surface code logical qubit. \emph{Nature} 614, 676--681 (2023). Data: doi:10.5281/zenodo.6804040.
+\bibitem{higgott2022} O.~Higgott. PyMatching: a Python package for decoding quantum codes with minimum-weight perfect matching. arXiv:2105.13082.
+\bibitem{huangfu2018} Q.~Huangfu, J.~A.~J. Hall. Parallelizing the dual revised simplex method. \emph{Math. Program. Comput.} 10, 119--142 (2018).
+\bibitem{zambak2026} A.~F. Zambak. Certified quantum realization of classical specifications: a machine-checked certifying compiler in Lean~4 (CQRV). Zenodo (2026). doi:10.5281/zenodo.24302652.
+\bibitem{gusfield1983} D.~Gusfield. Parametric combinatorial computing and a problem of program module distribution. \emph{J. ACM} 30(3), 551--563 (1983).
+\bibitem{karasan2001} O.~E. Kara\c{s}an, M.~\c{C}. P{\i}nar, H.~Yaman. The robust shortest path problem with interval data. Bilkent University (2001). \url{https://optimization-online.org/2001/08/361/}.
+\bibitem{feldman2005} J.~Feldman, M.~J. Wainwright, D.~R. Karger. Using linear programming to decode binary linear codes. \emph{IEEE Trans. Inf. Theory} 51, 954--972 (2005).
+\bibitem{zhang2012} X.~Zhang, P.~H. Siegel. Adaptive cut generation algorithm for improved linear programming decoding of binary linear codes. \emph{IEEE Trans. Inf. Theory} 58, 6581--6594 (2012). arXiv:1105.0703.
+\bibitem{google2024} Google Quantum AI. Quantum error correction below the surface code threshold. arXiv:2408.13687. Data: doi:10.5281/zenodo.13273331.
+\bibitem{wu2023fusion} Y.~Wu, L.~Zhong. Fusion Blossom: fast MWPM decoders for QEC. arXiv:2305.08307.
+\bibitem{drouet2026} J.~M. Drouet, X.~C. Kolesnikow, C.~K. McLauchlan, et al. Error correction on an array of superconducting qubits with defective components. arXiv:2607.12118. Data: doi:10.5281/zenodo.21336494.
+\bibitem{google2024color} Google Quantum AI. Scaling and logic in the color code on a superconducting quantum processor. arXiv:2412.14256. Data: doi:10.5281/zenodo.14238944.
+\bibitem{stein2026} S.~Stein. Calibration-conditioned FiLM decoders for low-latency decoding of quantum error correction evaluated on IBM repetition-code experiments: datasets. doi:10.5281/zenodo.20768087 (2026). Paper: arXiv:2601.16123.
+\bibitem{molavi2026} A.~Molavi, F.~Saad, A.~Albarghouthi. Analyzing decoders for quantum error correction. arXiv:2603.20127.
+\bibitem{hoyt2026} A.~C. Hoyt, C.~Wu, S.~Kan, et al. Decoder model compatibility provides information beyond the logical gap under drifting and correlated quantum noise. arXiv:2609.29018.
+\bibitem{aitchison2026} C.~T. Aitchison, L.~H. English, B.~B\'eri, D.~J. Williamson, C.~K. McLauchlan. When the noise gets noisy: quantum error correction with disordered noise and misinformed decoding. arXiv:2611.26506.
+\bibitem{bravyi2024} S.~Bravyi, A.~W. Cross, J.~M. Gambetta, D.~Maslov, P.~Rall, T.~J. Yoder. High-threshold and low-overhead fault-tolerant quantum memory. arXiv:2308.07915.
+\end{thebibliography}
+\end{document}

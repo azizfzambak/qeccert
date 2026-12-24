@@ -1,0 +1,20 @@
+{
+ "code": "bb72",
+ "rounds": 6,
+ "p": 0.01,
+ "seed": 2,
+ "shots": 500,
+ "detectors": 216,
+ "observables": 12,
+ "mechanisms": 612,
+ "largest_mechanism": 10,
+ "fired_mean": 15.46,
+ "correct": 493,
+ "correct_optimal": 489,
+ "radius": 7,
+ "radius_with_bound_equal_to_weight": 7,
+ "syndrome_bound_exact": 500,
+ "logical_errors": 4,
+ "cpu_seconds_per_shot": 0.215,
+ "check_ms_per_shot": 1.68
+}

@@ -1,0 +1,1649 @@
+[
+ {
+  "experiment": "d3_east/X/r03",
+  "prior": "frequency_calibrated",
+  "shots_searched": 500,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 427,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 12.571939,
+    "other_class_at_least": 13.784661,
+    "lighter_fault": [
+     [
+      "D2",
+      "D5"
+     ],
+     [
+      "D4",
+      "D6"
+     ],
+     [
+      "D11",
+      "D5"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_east/X/r07",
+  "prior": "frequency_calibrated",
+  "shots_searched": 1000,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 184,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 14.77946,
+    "other_class_at_least": 15.675355,
+    "lighter_fault": [
+     [
+      "D4",
+      "D5",
+      "L0"
+     ],
+     [
+      "D12",
+      "D4"
+     ],
+     [
+      "D11",
+      "D17"
+     ],
+     [
+      "D23",
+      "D29"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 362,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 19.048573,
+    "other_class_at_least": 20.143136,
+    "lighter_fault": [
+     [
+      "D10",
+      "D11",
+      "L0"
+     ],
+     [
+      "D13",
+      "D16",
+      "D17",
+      "L0"
+     ],
+     [
+      "D14",
+      "D19",
+      "D20"
+     ],
+     [
+      "D23",
+      "D29"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 485,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 10.885476,
+    "other_class_at_least": 12.175575,
+    "lighter_fault": [
+     [
+      "D11",
+      "D17"
+     ],
+     [
+      "D17",
+      "D22",
+      "L0"
+     ],
+     [
+      "D23",
+      "D29"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 503,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 15.309836,
+    "other_class_at_least": 16.365278,
+    "lighter_fault": [
+     [
+      "D13",
+      "D14",
+      "D5",
+      "D9",
+      "L0"
+     ],
+     [
+      "D10",
+      "D11",
+      "L0"
+     ],
+     [
+      "D17",
+      "D23"
+     ],
+     [
+      "D23",
+      "D29"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 536,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 16.651034,
+    "other_class_at_least": 17.251296,
+    "lighter_fault": [
+     [
+      "D3",
+      "D8"
+     ],
+     [
+      "D13",
+      "D7"
+     ],
+     [
+      "D11",
+      "D17"
+     ],
+     [
+      "D17",
+      "D23"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 622,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 18.468931,
+    "other_class_at_least": 18.694578,
+    "lighter_fault": [
+     [
+      "D1",
+      "D3",
+      "L0"
+     ],
+     [
+      "D10",
+      "D11",
+      "L0"
+     ],
+     [
+      "D11",
+      "D17"
+     ],
+     [
+      "D25",
+      "D31"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 778,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 14.087734,
+    "other_class_at_least": 14.783972,
+    "lighter_fault": [
+     [
+      "D10",
+      "D16"
+     ],
+     [
+      "D22",
+      "D23",
+      "L0"
+     ],
+     [
+      "D23",
+      "D29"
+     ],
+     [
+      "D29",
+      "D35"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_east/X/r07",
+  "prior": "si1000",
+  "shots_searched": 1000,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 346,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 23.748341,
+    "other_class_at_least": 25.949079,
+    "lighter_fault": [
+     [
+      "D3"
+     ],
+     [
+      "D10",
+      "D16",
+      "D18"
+     ],
+     [
+      "D22",
+      "D28"
+     ],
+     [
+      "D38"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 362,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 27.267311,
+    "other_class_at_least": 27.483496,
+    "lighter_fault": [
+     [
+      "D10",
+      "D16"
+     ],
+     [
+      "D11",
+      "D13",
+      "D17",
+      "D19"
+     ],
+     [
+      "D14",
+      "D20"
+     ],
+     [
+      "D23",
+      "D29"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 431,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 28.727954,
+    "other_class_at_least": 28.879321,
+    "lighter_fault": [
+     [
+      "D10",
+      "D4",
+      "D5",
+      "L0"
+     ],
+     [
+      "D11",
+      "D15",
+      "L0"
+     ],
+     [
+      "D15",
+      "D16",
+      "D17",
+      "D24",
+      "D25",
+      "D26"
+     ],
+     [
+      "D22",
+      "D23",
+      "D24",
+      "D25",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 456,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 18.624232,
+    "other_class_at_least": 20.038539,
+    "lighter_fault": [
+     [
+      "D11",
+      "D5"
+     ],
+     [
+      "D15",
+      "D23",
+      "L0"
+     ],
+     [
+      "D21",
+      "D29",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 516,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 24.778723,
+    "other_class_at_least": 26.498388,
+    "lighter_fault": [
+     [
+      "D10",
+      "D11",
+      "L0"
+     ],
+     [
+      "D20"
+     ],
+     [
+      "D21",
+      "D26",
+      "D27",
+      "D30",
+      "D31"
+     ],
+     [
+      "D34"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 734,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 31.266579,
+    "other_class_at_least": 31.266633,
+    "lighter_fault": [
+     [
+      "D1",
+      "D4",
+      "D6"
+     ],
+     [
+      "D4",
+      "D5",
+      "L0"
+     ],
+     [
+      "D22",
+      "D24",
+      "D25",
+      "D27",
+      "D32",
+      "L0"
+     ],
+     [
+      "D28",
+      "D32",
+      "D33",
+      "D38",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 758,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 20.953124,
+    "other_class_at_least": 21.20575,
+    "lighter_fault": [
+     [
+      "D15",
+      "D9"
+     ],
+     [
+      "D15",
+      "D16",
+      "D17",
+      "D18",
+      "D19",
+      "D20"
+     ],
+     [
+      "D22",
+      "D28",
+      "D30"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_east/X/r13",
+  "prior": "frequency_calibrated",
+  "shots_searched": 100,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 31,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 41.27772,
+    "other_class_at_least": 41.315676,
+    "lighter_fault": [
+     [
+      "D0",
+      "D5",
+      "L0"
+     ],
+     [
+      "D28",
+      "D29",
+      "L0"
+     ],
+     [
+      "D30",
+      "D36",
+      "D38"
+     ],
+     [
+      "D35",
+      "D41"
+     ],
+     [
+      "D39",
+      "D42",
+      "D46",
+      "D48",
+      "L0"
+     ],
+     [
+      "D46",
+      "D47",
+      "D51",
+      "D54",
+      "D55",
+      "D56"
+     ],
+     [
+      "D60"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_east/X/r13",
+  "prior": "si1000",
+  "shots_searched": 100,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 25,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 25.780159,
+    "other_class_at_least": 26.293681,
+    "lighter_fault": [
+     [
+      "D11",
+      "D15",
+      "D19",
+      "D20",
+      "L0"
+     ],
+     [
+      "D27"
+     ],
+     [
+      "D35",
+      "D41"
+     ],
+     [
+      "D59",
+      "D65"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 79,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 47.360316,
+    "other_class_at_least": 47.401728,
+    "lighter_fault": [
+     [
+      "D0",
+      "D3"
+     ],
+     [
+      "D10"
+     ],
+     [
+      "D15",
+      "D21"
+     ],
+     [
+      "D40",
+      "D41",
+      "L0"
+     ],
+     [
+      "D45",
+      "D53",
+      "L0"
+     ],
+     [
+      "D47",
+      "D51",
+      "L0"
+     ],
+     [
+      "D57",
+      "D59",
+      "L0"
+     ],
+     [
+      "D69",
+      "D74"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 92,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 39.186303,
+    "other_class_at_least": 39.963769,
+    "lighter_fault": [
+     [
+      "D3",
+      "D9"
+     ],
+     [
+      "D22"
+     ],
+     [
+      "D29",
+      "D33",
+      "D34"
+     ],
+     [
+      "D39",
+      "D45"
+     ],
+     [
+      "D49"
+     ],
+     [
+      "D69",
+      "D70",
+      "D72",
+      "D74",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 95,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 36.122349,
+    "other_class_at_least": 39.190966,
+    "lighter_fault": [
+     [
+      "D5",
+      "D7"
+     ],
+     [
+      "D15",
+      "D16",
+      "D17",
+      "D18",
+      "D19",
+      "D20"
+     ],
+     [
+      "D45"
+     ],
+     [
+      "D59",
+      "D61",
+      "D65",
+      "D67"
+     ],
+     [
+      "D60",
+      "D62"
+     ],
+     [
+      "D69",
+      "D70",
+      "D71"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_east/Z/r07",
+  "prior": "frequency_calibrated",
+  "shots_searched": 1000,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 185,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 32.770099,
+    "other_class_at_least": 33.025357,
+    "lighter_fault": [
+     [
+      "D0",
+      "D1",
+      "L0"
+     ],
+     [
+      "D14",
+      "D3",
+      "D9"
+     ],
+     [
+      "D16",
+      "D18",
+      "D22",
+      "D24"
+     ],
+     [
+      "D19",
+      "D26",
+      "L0"
+     ],
+     [
+      "D25",
+      "D31"
+     ],
+     [
+      "D34"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 405,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 21.642043,
+    "other_class_at_least": 22.734678,
+    "lighter_fault": [
+     [
+      "D10"
+     ],
+     [
+      "D16",
+      "D17",
+      "D18",
+      "D25",
+      "L0"
+     ],
+     [
+      "D26",
+      "D31",
+      "L0"
+     ],
+     [
+      "D34",
+      "D35"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 730,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 29.618178,
+    "other_class_at_least": 29.743136,
+    "lighter_fault": [
+     [
+      "D3"
+     ],
+     [
+      "D11",
+      "D16"
+     ],
+     [
+      "D15",
+      "D20"
+     ],
+     [
+      "D22",
+      "D23"
+     ],
+     [
+      "D22",
+      "D24",
+      "D28",
+      "D30",
+      "D32",
+      "L0"
+     ],
+     [
+      "D35"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_east/Z/r07",
+  "prior": "si1000",
+  "shots_searched": 1000,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 268,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 31.078549,
+    "other_class_at_least": 31.542519,
+    "lighter_fault": [
+     [
+      "D11"
+     ],
+     [
+      "D14"
+     ],
+     [
+      "D23",
+      "D25",
+      "D29"
+     ],
+     [
+      "D35",
+      "D37"
+     ],
+     [
+      "D39",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 405,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 25.995982,
+    "other_class_at_least": 28.06241,
+    "lighter_fault": [
+     [
+      "D10"
+     ],
+     [
+      "D16",
+      "D17",
+      "D18",
+      "D25",
+      "L0"
+     ],
+     [
+      "D26",
+      "D31",
+      "L0"
+     ],
+     [
+      "D34",
+      "D35"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_east/Z/r13",
+  "prior": "si1000",
+  "shots_searched": 100,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 23,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 36.606465,
+    "other_class_at_least": 38.259591,
+    "lighter_fault": [
+     [
+      "D14",
+      "D3",
+      "D9"
+     ],
+     [
+      "D10",
+      "D11",
+      "D18",
+      "D19",
+      "D20",
+      "D9"
+     ],
+     [
+      "D21",
+      "D22"
+     ],
+     [
+      "D35",
+      "D41",
+      "D43"
+     ],
+     [
+      "D70"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_north/X/r07",
+  "prior": "si1000",
+  "shots_searched": 1000,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 269,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 21.745665,
+    "other_class_at_least": 24.107508,
+    "lighter_fault": [
+     [
+      "D12",
+      "D13"
+     ],
+     [
+      "D15",
+      "D16",
+      "L0"
+     ],
+     [
+      "D26",
+      "D31",
+      "D32"
+     ],
+     [
+      "D34"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 346,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 29.154635,
+    "other_class_at_least": 29.174151,
+    "lighter_fault": [
+     [
+      "D14",
+      "D7"
+     ],
+     [
+      "D11",
+      "D15",
+      "L0"
+     ],
+     [
+      "D15",
+      "D19",
+      "D23",
+      "D25",
+      "L0"
+     ],
+     [
+      "D22"
+     ],
+     [
+      "D27",
+      "D28",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 639,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 21.225551,
+    "other_class_at_least": 21.854567,
+    "lighter_fault": [
+     [
+      "D21",
+      "D23",
+      "D26",
+      "D31",
+      "L0"
+     ],
+     [
+      "D28"
+     ],
+     [
+      "D29",
+      "D31",
+      "D35"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 855,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 28.75503,
+    "other_class_at_least": 29.282156,
+    "lighter_fault": [
+     [
+      "D3"
+     ],
+     [
+      "D10",
+      "D12",
+      "D18"
+     ],
+     [
+      "D15",
+      "D16",
+      "D20",
+      "D24",
+      "D25",
+      "L0"
+     ],
+     [
+      "D21",
+      "D23",
+      "D25",
+      "D26",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_north/Z/r07",
+  "prior": "frequency_calibrated",
+  "shots_searched": 1000,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 931,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 18.454093,
+    "other_class_at_least": 20.258173,
+    "lighter_fault": [
+     [
+      "D4"
+     ],
+     [
+      "D11",
+      "D9"
+     ],
+     [
+      "D14"
+     ],
+     [
+      "D26",
+      "D31",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 934,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 16.330742,
+    "other_class_at_least": 18.064015,
+    "lighter_fault": [
+     [
+      "D17",
+      "D9"
+     ],
+     [
+      "D18"
+     ],
+     [
+      "D23",
+      "D29"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_north/Z/r07",
+  "prior": "si1000",
+  "shots_searched": 1000,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 547,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 35.941562,
+    "other_class_at_least": 36.851818,
+    "lighter_fault": [
+     [
+      "D15",
+      "D9"
+     ],
+     [
+      "D13",
+      "D20",
+      "L0"
+     ],
+     [
+      "D16",
+      "D24"
+     ],
+     [
+      "D23",
+      "D28",
+      "D30",
+      "D31",
+      "L0"
+     ],
+     [
+      "D35",
+      "D41"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 548,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 26.077157,
+    "other_class_at_least": 27.456697,
+    "lighter_fault": [
+     [
+      "D4"
+     ],
+     [
+      "D14",
+      "D19",
+      "L0"
+     ],
+     [
+      "D25",
+      "D28",
+      "D29"
+     ],
+     [
+      "D33",
+      "D34"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 931,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 21.53072,
+    "other_class_at_least": 21.668757,
+    "lighter_fault": [
+     [
+      "D4"
+     ],
+     [
+      "D11",
+      "D9"
+     ],
+     [
+      "D14"
+     ],
+     [
+      "D26",
+      "D31",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_west/X/r07",
+  "prior": "frequency_calibrated",
+  "shots_searched": 1000,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 187,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 32.190854,
+    "other_class_at_least": 32.357758,
+    "lighter_fault": [
+     [
+      "D14",
+      "D7"
+     ],
+     [
+      "D10",
+      "D11",
+      "D16",
+      "L0"
+     ],
+     [
+      "D19",
+      "D20"
+     ],
+     [
+      "D21",
+      "D27",
+      "D32"
+     ],
+     [
+      "D25",
+      "D26"
+     ],
+     [
+      "D33"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 405,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 12.265715,
+    "other_class_at_least": 14.587135,
+    "lighter_fault": [
+     [
+      "D11",
+      "D5"
+     ],
+     [
+      "D11",
+      "D17"
+     ],
+     [
+      "D21",
+      "D27"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_west/X/r07",
+  "prior": "si1000",
+  "shots_searched": 1000,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 290,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 17.007579,
+    "other_class_at_least": 17.048994,
+    "lighter_fault": [
+     [
+      "D0"
+     ],
+     [
+      "D11",
+      "D9",
+      "L0"
+     ],
+     [
+      "D15",
+      "D23",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_west/X/r13",
+  "prior": "frequency_calibrated",
+  "shots_searched": 100,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 23,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 35.309574,
+    "other_class_at_least": 35.64558,
+    "lighter_fault": [
+     [
+      "D17",
+      "D19",
+      "D21",
+      "D22",
+      "D24",
+      "D25"
+     ],
+     [
+      "D18"
+     ],
+     [
+      "D22",
+      "D28"
+     ],
+     [
+      "D47",
+      "D49"
+     ],
+     [
+      "D52",
+      "D58"
+     ],
+     [
+      "D58",
+      "D64"
+     ],
+     [
+      "D59",
+      "D65"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_west/Z/r07",
+  "prior": "frequency_calibrated",
+  "shots_searched": 1000,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 522,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 24.951724,
+    "other_class_at_least": 25.288013,
+    "lighter_fault": [
+     [
+      "D10",
+      "D11",
+      "D18",
+      "D19",
+      "D20",
+      "D9"
+     ],
+     [
+      "D15",
+      "D16",
+      "D19",
+      "D23",
+      "D25"
+     ],
+     [
+      "D21"
+     ],
+     [
+      "D33",
+      "D35"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_west/Z/r07",
+  "prior": "si1000",
+  "shots_searched": 1000,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 153,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 31.497285,
+    "other_class_at_least": 32.309074,
+    "lighter_fault": [
+     [
+      "D4",
+      "D5",
+      "D6",
+      "D7",
+      "L0"
+     ],
+     [
+      "D12",
+      "D13",
+      "D20"
+     ],
+     [
+      "D25",
+      "D32",
+      "L0"
+     ],
+     [
+      "D28",
+      "D29",
+      "D30",
+      "D31",
+      "L0"
+     ],
+     [
+      "D41"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 522,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 27.547183,
+    "other_class_at_least": 28.406238,
+    "lighter_fault": [
+     [
+      "D10",
+      "D11",
+      "D18",
+      "D19",
+      "D20",
+      "D9"
+     ],
+     [
+      "D15",
+      "D16",
+      "D19",
+      "D23",
+      "D25"
+     ],
+     [
+      "D21"
+     ],
+     [
+      "D33",
+      "D35"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 644,
+    "predicted": 1,
+    "lightest_class": 0,
+    "weight": 30.694476,
+    "other_class_at_least": 31.097019,
+    "lighter_fault": [
+     [
+      "D11",
+      "D5"
+     ],
+     [
+      "D11",
+      "D13",
+      "D17",
+      "D18",
+      "D20"
+     ],
+     [
+      "D22",
+      "D23",
+      "D30",
+      "D31",
+      "L0"
+     ],
+     [
+      "D24",
+      "D26",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 870,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 20.426122,
+    "other_class_at_least": 21.077129,
+    "lighter_fault": [
+     [
+      "D14",
+      "D20"
+     ],
+     [
+      "D17",
+      "D20",
+      "D21",
+      "D25",
+      "L0"
+     ],
+     [
+      "D35"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 920,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 28.327147,
+    "other_class_at_least": 28.578934,
+    "lighter_fault": [
+     [
+      "D10",
+      "D13",
+      "D17",
+      "D18",
+      "D20",
+      "D9"
+     ],
+     [
+      "D14",
+      "D19",
+      "D20",
+      "L0"
+     ],
+     [
+      "D16",
+      "D17",
+      "D24",
+      "D25",
+      "L0"
+     ],
+     [
+      "D26",
+      "D31",
+      "D32",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   },
+   {
+    "shot": 973,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 26.162346,
+    "other_class_at_least": 27.091869,
+    "lighter_fault": [
+     [
+      "D11",
+      "D17"
+     ],
+     [
+      "D15",
+      "D16",
+      "D18",
+      "D20",
+      "L0"
+     ],
+     [
+      "D22",
+      "D28"
+     ],
+     [
+      "D29",
+      "D35"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_west/Z/r13",
+  "prior": "frequency_calibrated",
+  "shots_searched": 100,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 97,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 44.320523,
+    "other_class_at_least": 44.651699,
+    "lighter_fault": [
+     [
+      "D22",
+      "D24",
+      "D28",
+      "D31",
+      "L0"
+     ],
+     [
+      "D26"
+     ],
+     [
+      "D27",
+      "D38"
+     ],
+     [
+      "D43",
+      "D48",
+      "D49",
+      "L0"
+     ],
+     [
+      "D51",
+      "D53",
+      "D55",
+      "D56",
+      "L0"
+     ],
+     [
+      "D58"
+     ],
+     [
+      "D65"
+     ],
+     [
+      "D68"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ },
+ {
+  "experiment": "d3_west/Z/r13",
+  "prior": "si1000",
+  "shots_searched": 100,
+  "same_detectors_twice": 0,
+  "shots": [
+   {
+    "shot": 97,
+    "predicted": 0,
+    "lightest_class": 1,
+    "weight": 50.342683,
+    "other_class_at_least": 50.514391,
+    "lighter_fault": [
+     [
+      "D22",
+      "D24",
+      "D26",
+      "D27",
+      "L0"
+     ],
+     [
+      "D28"
+     ],
+     [
+      "D31",
+      "D38",
+      "L0"
+     ],
+     [
+      "D43",
+      "D48",
+      "D49",
+      "L0"
+     ],
+     [
+      "D51",
+      "D53",
+      "D55",
+      "D56",
+      "L0"
+     ],
+     [
+      "D58",
+      "D64",
+      "D66",
+      "D67",
+      "D68"
+     ],
+     [
+      "D64",
+      "D65",
+      "D66",
+      "D67",
+      "L0"
+     ]
+    ],
+    "agrees_with_text": true
+   }
+  ]
+ }
+]

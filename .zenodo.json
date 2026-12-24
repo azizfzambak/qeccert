@@ -1,0 +1,11 @@
+{
+  "title": "QecCert: machine-checked logical-class certificates for individual shots of matching decoders",
+  "description": "<p>A Lean 4 checker, with soundness proofs, for per-shot certificates of matching decoders in quantum error correction; an untrusted C++ certificate generator; scripts for simulated and hardware data, raw results and the accompanying paper.</p><p>Developed by the author together with Claude (Anthropic); see the disclosure in the paper. The code is under Apache 2.0, the paper under CC BY 4.0.</p>",
+  "creators": [
+    {"name": "Zambak, Aziz F.", "affiliation": "Middle East Technical University", "orcid": "0000-0003-2905-1218"}
+  ],
+  "upload_type": "software",
+  "version": "0.4.2",
+  "license": "apache-2.0",
+  "keywords": ["quantum error correction", "surface code", "certifying algorithms", "formal verification", "Lean 4", "decoder", "complementary gap", "robust decoding", "T-join"]
+}

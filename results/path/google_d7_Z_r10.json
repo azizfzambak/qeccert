@@ -1,0 +1,33 @@
+{
+ "shots": 50000,
+ "detectors": 480,
+ "mechanisms": 2278,
+ "step": "0.000001",
+ "constant": 49420,
+ "refutable": 579,
+ "undecided": 1,
+ "decision_differs_at_the_ends": 563,
+ "refutable_only_inside": 16,
+ "faults_per_proof": {
+  "1": 49273,
+  "2": 90,
+  "3": 37,
+  "4": 10,
+  "5": 2,
+  "6": 2,
+  "7": 1,
+  "8": 2,
+  "9": 1,
+  "11": 1,
+  "13": 1
+ },
+ "logical_errors": 1335,
+ "logical_errors_constant": 1060,
+ "logical_errors_same_number_by_gap": 1071,
+ "largest_gap_not_constant": 4.5109,
+ "bytes_per_shot": 3692,
+ "seconds_generate_check": [
+  20.6,
+  26.7
+ ]
+}

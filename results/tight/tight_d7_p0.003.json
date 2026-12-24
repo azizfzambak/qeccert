@@ -1,0 +1,94 @@
+{
+ "d": 7,
+ "p": 0.003,
+ "rounds": 7,
+ "basis": "z",
+ "step": "0.1",
+ "shots": 100000,
+ "detectors": 336,
+ "mechanisms": 1558,
+ "sampled": 100073,
+ "empty": 73,
+ "logical_errors_empty": 0,
+ "verdicts": {
+  "correct": 99989,
+  "radius": 11
+ },
+ "tight": 100000,
+ "witness_optimal": 99989,
+ "ties": 11,
+ "correct_after_rounding": 99798,
+ "fault_size_mean": 8.9,
+ "fault_size_p99": 18,
+ "false_verdicts": 0,
+ "oracle_disagreements": 0,
+ "logical_errors": 158,
+ "postselection": [
+  {
+   "min_gap": 0,
+   "integer": {
+    "accepted": 0.99989,
+    "errors": 152
+   },
+   "real": {
+    "accepted": 0.99798,
+    "errors": 88
+   }
+  },
+  {
+   "min_gap": 1,
+   "integer": {
+    "accepted": 0.99873,
+    "errors": 106
+   },
+   "real": {
+    "accepted": 0.99629,
+    "errors": 53
+   }
+  },
+  {
+   "min_gap": 2,
+   "integer": {
+    "accepted": 0.99698,
+    "errors": 60
+   },
+   "real": {
+    "accepted": 0.99376,
+    "errors": 23
+   }
+  },
+  {
+   "min_gap": 3,
+   "integer": {
+    "accepted": 0.99498,
+    "errors": 32
+   },
+   "real": {
+    "accepted": 0.98993,
+    "errors": 14
+   }
+  },
+  {
+   "min_gap": 4,
+   "integer": {
+    "accepted": 0.99148,
+    "errors": 17
+   },
+   "real": {
+    "accepted": 0.98445,
+    "errors": 8
+   }
+  },
+  {
+   "min_gap": 6,
+   "integer": {
+    "accepted": 0.97962,
+    "errors": 4
+   },
+   "real": {
+    "accepted": 0.96798,
+    "errors": 2
+   }
+  }
+ ]
+}

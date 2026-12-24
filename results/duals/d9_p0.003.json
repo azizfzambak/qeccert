@@ -1,0 +1,32 @@
+{
+ "d": 9,
+ "rounds": 9,
+ "p": 0.003,
+ "seed": 1,
+ "step": "0.000001",
+ "shots": 5000,
+ "detectors": 720,
+ "mechanisms": 3534,
+ "fired_mean": 34.67,
+ "pymatching": {
+  "correct": 5000,
+  "radius": 0,
+  "bound_exact": 5000,
+  "largest_loss": 0.0,
+  "generate_us_mean": 213.9,
+  "generate_us_p99": 350.9,
+  "check_us_mean": 223.2,
+  "packing_bytes_mean": 2795.8,
+  "decode_only_us_mean": 158.5
+ },
+ "certify": {
+  "correct": 5000,
+  "radius": 0,
+  "bound_exact": 5000,
+  "largest_loss": 0.0,
+  "generate_us_mean": 978.3,
+  "generate_us_p99": 2084.6,
+  "check_us_mean": 277.9,
+  "packing_bytes_mean": 2795.8
+ }
+}

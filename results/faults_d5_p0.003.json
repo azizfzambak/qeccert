@@ -1,0 +1,114 @@
+{
+ "d": 5,
+ "p": 0.003,
+ "shots": 20000,
+ "cases": {
+  "none": {
+   "by_class": {
+    "right class": {
+     "correct": 19996
+    },
+    "tie": {
+     "radius": 4
+    }
+   },
+   "false_verdicts": 0
+  },
+  "random flip": {
+   "by_class": {
+    "other class": {
+     "wrong": 984
+    },
+    "right class": {
+     "correct": 19012
+    },
+    "tie": {
+     "radius": 4
+    }
+   },
+   "false_verdicts": 0
+  },
+  "stale weights": {
+   "by_class": {
+    "other class": {
+     "wrong": 46
+    },
+    "right class": {
+     "correct": 19950
+    },
+    "tie": {
+     "radius": 4
+    }
+   },
+   "false_verdicts": 0
+  },
+  "greedy matching": {
+   "by_class": {
+    "other class": {
+     "wrong": 632
+    },
+    "right class": {
+     "correct": 19364
+    },
+    "tie": {
+     "radius": 4
+    }
+   },
+   "false_verdicts": 0
+  },
+  "boundary shift": {
+   "by_class": {
+    "other class": {
+     "wrong": 5716
+    },
+    "right class": {
+     "correct": 14280
+    },
+    "tie": {
+     "radius": 4
+    }
+   },
+   "false_verdicts": 0
+  },
+  "observable label": {
+   "by_class": {
+    "other class": {
+     "wrong": 1170
+    },
+    "right class": {
+     "correct": 18826
+    },
+    "tie": {
+     "radius": 4
+    }
+   },
+   "false_verdicts": 0
+  },
+  "certificate of the next shot": {
+   "by_class": {
+    "right class": {
+     "correct": 4,
+     "rejected": 19992
+    },
+    "tie": {
+     "rejected": 4
+    }
+   },
+   "false_verdicts": 0
+  },
+  "syndrome changed after certification": {
+   "by_class": {
+    "other class": {
+     "rejected": 5866
+    },
+    "right class": {
+     "rejected": 14098
+    },
+    "tie": {
+     "rejected": 36
+    }
+   },
+   "false_verdicts": 0
+  }
+ }
+}

@@ -1,0 +1,128 @@
+{
+ "shots": 50000,
+ "detectors": 624,
+ "mechanisms": 2998,
+ "step": "0.000001",
+ "held_quantiles": {
+  "0.05": 0.02,
+  "0.25": 0.05657,
+  "0.5": 0.11314,
+  "0.75": 0.11314
+ },
+ "broken_quantiles": {
+  "0.05": 0.04,
+  "0.25": 0.16,
+  "0.5": 0.22627,
+  "0.75": 0.32
+ },
+ "refutable_only_after_rounding": 342,
+ "neighbouring_levels": 6729,
+ "logical_errors": 1898,
+ "levels": [
+  {
+   "level": 0.005,
+   "proven": 49617,
+   "refuted": 341,
+   "errors": 1719,
+   "errors_same_number_by_gap": 1712
+  },
+  {
+   "level": 0.00707,
+   "proven": 49433,
+   "refuted": 491,
+   "errors": 1631,
+   "errors_same_number_by_gap": 1641
+  },
+  {
+   "level": 0.01,
+   "proven": 49159,
+   "refuted": 698,
+   "errors": 1526,
+   "errors_same_number_by_gap": 1527
+  },
+  {
+   "level": 0.01414,
+   "proven": 48734,
+   "refuted": 1029,
+   "errors": 1381,
+   "errors_same_number_by_gap": 1360
+  },
+  {
+   "level": 0.02,
+   "proven": 48118,
+   "refuted": 1477,
+   "errors": 1166,
+   "errors_same_number_by_gap": 1151
+  },
+  {
+   "level": 0.02828,
+   "proven": 47135,
+   "refuted": 2101,
+   "errors": 880,
+   "errors_same_number_by_gap": 886
+  },
+  {
+   "level": 0.04,
+   "proven": 45308,
+   "refuted": 3079,
+   "errors": 578,
+   "errors_same_number_by_gap": 546
+  },
+  {
+   "level": 0.05657,
+   "proven": 42031,
+   "refuted": 4540,
+   "errors": 288,
+   "errors_same_number_by_gap": 261
+  },
+  {
+   "level": 0.08,
+   "proven": 35834,
+   "refuted": 6920,
+   "errors": 104,
+   "errors_same_number_by_gap": 80
+  },
+  {
+   "level": 0.11314,
+   "proven": 25208,
+   "refuted": 10953,
+   "errors": 22,
+   "errors_same_number_by_gap": 13
+  },
+  {
+   "level": 0.16,
+   "proven": 12408,
+   "refuted": 18342,
+   "errors": 4,
+   "errors_same_number_by_gap": 0
+  },
+  {
+   "level": 0.22627,
+   "proven": 3082,
+   "refuted": 29872,
+   "errors": 0,
+   "errors_same_number_by_gap": 0
+  },
+  {
+   "level": 0.32,
+   "proven": 247,
+   "refuted": 42450,
+   "errors": 0,
+   "errors_same_number_by_gap": 0
+  },
+  {
+   "level": 0.45255,
+   "proven": 1,
+   "refuted": 49051,
+   "errors": 0,
+   "errors_same_number_by_gap": 0
+  },
+  {
+   "level": 0.64,
+   "proven": 0,
+   "refuted": 49977,
+   "errors": 0,
+   "errors_same_number_by_gap": 0
+  }
+ ]
+}

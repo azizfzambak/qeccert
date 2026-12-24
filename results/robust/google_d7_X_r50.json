@@ -1,0 +1,77 @@
+{
+ "shots": 20000,
+ "detectors": 2400,
+ "mechanisms": 11878,
+ "step": "0.000001",
+ "factor": 0.8218755601979533,
+ "interval_width_quantiles": {
+  "0.05": 0.0206,
+  "0.5": 0.2513,
+  "0.95": 0.9114,
+  "1": 2.1838
+ },
+ "median_weight": 4.4981,
+ "box": {
+  "correct": 7457,
+  "wrong": 0,
+  "refutable": 4202,
+  "undecided": 8341
+ },
+ "refutable_only_after_rounding": 38,
+ "box_without_factor": {
+  "shots": 1000,
+  "correct": 9,
+  "wrong": 0,
+  "refutable": 644,
+  "undecided": 347
+ },
+ "simple_bound": 0,
+ "decision_differs": 1330,
+ "differs_and_not_robust": 1330,
+ "logical_errors": 3358,
+ "logical_errors_robust": 250,
+ "logical_errors_same_number_by_gap": 188,
+ "largest_gap_not_robust": 8.4769,
+ "smallest_gap_robust": 0.776,
+ "seconds_generate_check": [
+  105.0,
+  20.9
+ ],
+ "relative": {
+  "0.01": {
+   "shots": 1000,
+   "correct": 870,
+   "wrong": 0,
+   "refutable": 71,
+   "undecided": 59
+  },
+  "0.02": {
+   "shots": 1000,
+   "correct": 726,
+   "wrong": 0,
+   "refutable": 155,
+   "undecided": 119
+  },
+  "0.05": {
+   "shots": 1000,
+   "correct": 187,
+   "wrong": 0,
+   "refutable": 319,
+   "undecided": 494
+  },
+  "0.1": {
+   "shots": 1000,
+   "correct": 12,
+   "wrong": 0,
+   "refutable": 617,
+   "undecided": 371
+  },
+  "0.2": {
+   "shots": 1000,
+   "correct": 0,
+   "wrong": 0,
+   "refutable": 944,
+   "undecided": 56
+  }
+ }
+}

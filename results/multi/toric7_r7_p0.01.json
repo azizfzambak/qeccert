@@ -1,0 +1,20 @@
+{
+ "code": "toric7",
+ "rounds": 7,
+ "p": 0.01,
+ "seed": 2,
+ "shots": 500,
+ "detectors": 343,
+ "observables": 2,
+ "mechanisms": 980,
+ "largest_mechanism": 3,
+ "fired_mean": 18.38,
+ "correct": 500,
+ "correct_optimal": 492,
+ "radius": 0,
+ "radius_with_bound_equal_to_weight": 0,
+ "syndrome_bound_exact": 500,
+ "logical_errors": 0,
+ "cpu_seconds_per_shot": 0.125,
+ "check_ms_per_shot": 0.33
+}

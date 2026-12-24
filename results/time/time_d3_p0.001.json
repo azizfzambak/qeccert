@@ -1,0 +1,86 @@
+{
+ "d": 3,
+ "p": 0.001,
+ "step": "0.1",
+ "shots": 3000,
+ "repeats": 5,
+ "copies": 100,
+ "detectors": 24,
+ "mechanisms": 78,
+ "decode": {
+  "median": 0.15,
+  "ci": [
+   0.15,
+   0.15
+  ],
+  "mean": 0.16,
+  "p95": 0.28,
+  "p99": 0.48
+ },
+ "generate": {
+  "median": 6.12,
+  "ci": [
+   6.06,
+   6.2
+  ],
+  "mean": 6.61,
+  "p95": 10.6,
+  "p99": 15.91
+ },
+ "check": {
+  "median": 6.85,
+  "ci": [
+   6.79,
+   6.92
+  ],
+  "mean": 6.98,
+  "p95": 9.17,
+  "p99": 10.65
+ },
+ "total": {
+  "median": 13.35,
+  "ci": [
+   13.26,
+   13.43
+  ],
+  "mean": 13.75,
+  "p95": 19.59,
+  "p99": 26.43
+ },
+ "check_without_parsing": {
+  "median": 4.29,
+  "ci": [
+   4.23,
+   4.36
+  ],
+  "mean": 4.36,
+  "p95": 5.8,
+  "p99": 7.0
+ },
+ "check_tree_only": {
+  "median": 13.65,
+  "ci": [
+   13.51,
+   13.74
+  ],
+  "mean": 12.39,
+  "p95": 18.29,
+  "p99": 21.77
+ },
+ "cert_bytes_mean_tree_only": 148,
+ "verdicts": {
+  "correct": 3000
+ },
+ "decode_batch_mean": 0.23,
+ "cert_bytes_mean": 136,
+ "bytes_few_vs_many_fired": {
+  "syndrome": [
+   14,
+   27
+  ],
+  "opposite": [
+   96,
+   88
+  ]
+ }
+}

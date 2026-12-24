@@ -1,0 +1,6 @@
+{
+ "what": "same shots certified by certify (hardware2024.py) and from PyMatching's duals (google2024.py): counts per decoder compared",
+ "experiments": 12,
+ "shots": 600000,
+ "experiments_with_a_difference": 0
+}

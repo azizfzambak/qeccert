@@ -1,0 +1,4 @@
+# The checker reads LF only, and hashes are over bytes.
+* text=auto eol=lf
+*.pdf binary
+*.png binary

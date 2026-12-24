@@ -1,0 +1,23 @@
+{
+ "runs": 10000,
+ "seed": 1,
+ "outcome": {
+  "cert.txt: accepted": 340,
+  "cert.txt: file refused": 2003,
+  "cert.txt: shot rejected": 2372,
+  "cert.txt: unchanged": 241,
+  "model.dem: accepted": 274,
+  "model.dem: file refused": 1959,
+  "model.dem: shot rejected": 174,
+  "model.dem: unchanged": 119,
+  "shots.txt: accepted": 4,
+  "shots.txt: file refused": 2329,
+  "shots.txt: shot rejected": 70,
+  "shots.txt: unchanged": 115,
+  "verdicts: correct": 8603,
+  "verdicts: radius": 1108,
+  "verdicts: rejected": 4172,
+  "verdicts: wrong": 8371
+ },
+ "false_verdicts": 0
+}

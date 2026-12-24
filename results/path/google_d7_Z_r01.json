@@ -1,0 +1,25 @@
+{
+ "shots": 50000,
+ "detectors": 48,
+ "mechanisms": 163,
+ "step": "0.000001",
+ "constant": 49989,
+ "refutable": 11,
+ "undecided": 0,
+ "decision_differs_at_the_ends": 11,
+ "refutable_only_inside": 0,
+ "faults_per_proof": {
+  "1": 49987,
+  "2": 1,
+  "5": 1
+ },
+ "logical_errors": 20,
+ "logical_errors_constant": 16,
+ "logical_errors_same_number_by_gap": 17,
+ "largest_gap_not_constant": 4.5923,
+ "bytes_per_shot": 1073,
+ "seconds_generate_check": [
+  3.4,
+  4.3
+ ]
+}

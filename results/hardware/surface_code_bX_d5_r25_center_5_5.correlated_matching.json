@@ -1,0 +1,29 @@
+{
+ "experiment": "surface_code_bX_d5_r25_center_5_5",
+ "decoder": "correlated_matching",
+ "step": "0.001",
+ "shots": 50000,
+ "detectors": 600,
+ "mechanisms": 2742,
+ "fired_mean": 95.59,
+ "empty": 0,
+ "verdicts": {
+  "correct": 31667,
+  "radius": 13,
+  "wrong": 18320
+ },
+ "verdicts_real": {
+  "correct": 30184,
+  "wrong": 16860,
+  "undecided": 2956
+ },
+ "tight": 50000,
+ "cert_bytes_mean": 3992,
+ "differs_from_pymatching_2_4_0": 18328,
+ "wrong_and_differs": 16860,
+ "logical_errors": 21283,
+ "logical_errors_pymatching_2_4_0": 22487,
+ "logical_errors_in_wrong": 7841,
+ "wrong_margin_median": 0.508,
+ "wrong_margin_max": 4.581
+}

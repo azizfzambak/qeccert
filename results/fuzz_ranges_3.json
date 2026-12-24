@@ -1,0 +1,24 @@
+{
+ "runs": 5000,
+ "seed": 3,
+ "outcome": {
+  "box: accepted": 131,
+  "box: file refused": 1369,
+  "box: shot rejected": 842,
+  "box: unchanged": 158,
+  "box verdicts: correct": 2582,
+  "box verdicts: refutable": 631,
+  "box verdicts: rejected": 1245,
+  "box verdicts: undecided": 86,
+  "box verdicts: wrong": 2242,
+  "path: accepted": 148,
+  "path: file refused": 1279,
+  "path: shot rejected": 945,
+  "path: unchanged": 128,
+  "path verdicts: constant": 2222,
+  "path verdicts: refutable": 3199,
+  "path verdicts: rejected": 1411,
+  "path verdicts: undecided": 494
+ },
+ "false_verdicts": 0
+}

@@ -1,0 +1,7 @@
+{
+ "d": 3,
+ "p": 0.003,
+ "shots": 500,
+ "integer_programs": 1000,
+ "differences": 0
+}

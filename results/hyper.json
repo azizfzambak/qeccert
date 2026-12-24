@@ -1,0 +1,12 @@
+{
+ "models": 2000,
+ "observables": 2,
+ "verdicts": {
+  "correct: correct": 658,
+  "tie: radius": 146,
+  "wrong: wrong": 1196
+ },
+ "false_verdicts": 0,
+ "both_classes_possible": 1862,
+ "bounds_equal_minima": 1862
+}

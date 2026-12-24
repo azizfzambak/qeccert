@@ -1,0 +1,20 @@
+{
+ "code": "toric5",
+ "rounds": 1,
+ "p": 0.05,
+ "seed": 2,
+ "shots": 2000,
+ "detectors": 25,
+ "observables": 2,
+ "mechanisms": 50,
+ "largest_mechanism": 3,
+ "fired_mean": 4.63,
+ "correct": 1984,
+ "correct_optimal": 1971,
+ "radius": 16,
+ "radius_with_bound_equal_to_weight": 16,
+ "syndrome_bound_exact": 2000,
+ "logical_errors": 64,
+ "cpu_seconds_per_shot": 0.006,
+ "check_ms_per_shot": 0.04
+}

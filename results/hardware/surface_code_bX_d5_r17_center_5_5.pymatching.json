@@ -1,0 +1,29 @@
+{
+ "experiment": "surface_code_bX_d5_r17_center_5_5",
+ "decoder": "pymatching",
+ "step": "0.001",
+ "shots": 50000,
+ "detectors": 408,
+ "mechanisms": 1846,
+ "fired_mean": 64.1,
+ "empty": 0,
+ "verdicts": {
+  "correct": 49775,
+  "radius": 5,
+  "wrong": 220
+ },
+ "verdicts_real": {
+  "correct": 48417,
+  "wrong": 200,
+  "undecided": 1383
+ },
+ "tight": 50000,
+ "cert_bytes_mean": 2289,
+ "differs_from_pymatching_2_4_0": 220,
+ "wrong_and_differs": 200,
+ "logical_errors": 19207,
+ "logical_errors_pymatching_2_4_0": 19179,
+ "logical_errors_in_wrong": 112,
+ "wrong_margin_median": 0.31,
+ "wrong_margin_max": 2.598
+}
