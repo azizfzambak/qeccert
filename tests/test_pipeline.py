@@ -184,7 +184,7 @@ def chain_edit(f):
 @pytest.mark.parametrize("name,f", [
     ("one unit too much", lambda c: [(c[0][0] + 1, c[0][1])] + c[1:]),
     ("one unit too much at the end", lambda c: c[:-1] + [(c[-1][0] + 1, c[-1][1])]),
-    ("observable row missing", lambda c: [(c[0][0], [x for x in c[0][1] if x != 24])] + c[1:]),
+    ("observable row missing", lambda c: [(y, [x for x in own if x != 24]) for y, own in c]),
     ("observable row twice", lambda c: c[:-1] + [(c[-1][0], c[-1][1] + [24])]),
     ("row out of range", lambda c: [(c[0][0], c[0][1] + [25])] + c[1:]),
     ("overflowing multiplicity", lambda c: [(10**18 - 1, c[0][1])] + c[1:]),
@@ -206,7 +206,10 @@ def test_corrupted_prediction(good, tmp_path):
     """Same certificate, prediction of shot 0 flipped, hashes updated: parities no longer fit."""
     def flip(t):
         l = t.split("\n")
-        l[1] = l[1][:-2] + " 1 0" if l[1].endswith(" 0") else l[1][:-4] + " 0"
+        # "s", number of detectors, detectors, number of flipped observables, observables
+        t = l[1].split()
+        end = 2 + int(t[1])
+        l[1] = " ".join(t[:end] + (["1", "0"] if t[end:] == ["0"] else ["0"]))
         return "\n".join(l)
     code, out, _ = verdicts_after(good, tmp_path, shots=flip, rehash=True)
     assert code == 1 and out.splitlines()[0].startswith("0 rejected") and "rejected 1\n" in out

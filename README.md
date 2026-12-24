@@ -57,8 +57,8 @@ make pm_duals # optional: certificates from PyMatching's own duals; fetches the 
 
 The workflow in `.github/` runs `scripts/verify.py` on Linux and Windows for every push. On Windows the parts that need `make pm_duals` are skipped.
 
-All files are written with LF line ends and UTF-8 on every system, and the checker refuses CRLF with a message that says so. We tested this by
-giving Python the Windows defaults on Linux, not on a Windows machine.
+All files are written with LF line ends and UTF-8 on every system, and the checker refuses CRLF with a message that says so. The
+tests cover this on both systems.
 
 ## Verify
 
