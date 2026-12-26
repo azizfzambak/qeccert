@@ -18,6 +18,8 @@ throws states away computes only part of this sum. This file proves that the mis
 * `mass_eq`: closing a detector early, once no later mechanism touches it, does not change the class weight.
 * `le_back`: the backward recursion `back`, in which any detector may be ignored and any parity may be forgotten
   (by taking the larger of the two values), is an upper bound on the weight of all completions of a state.
+* `le_super`: more generally, any functions that satisfy the recursion as inequalities are upper bounds;
+  `weighted_flip` and `weighted_forget` give the inequalities for tables with weights on untracked parities.
 * `run_sound`: whatever the rule for keeping states, `kept ≤ mass ≤ kept + discarded`, where every discarded state
   is charged its mass times such a bound.
 * `decision_sound`: if the kept mass of class `a` exceeds the kept plus the discarded mass of class `b`, then class
@@ -159,6 +161,47 @@ theorem le_back (T : G → Bool) : ∀ (l : List (Op G × Bool × List G)), Nonn
       have h0 := compl_nonneg T (l.map Prod.fst) h x
       simp only [List.map_cons, compl, back]
       cases P x <;> cases i <;> simp <;> linarith
+
+/-! ## Any bound that is checked step by step -/
+
+/-- `Super T l g`: the functions listed in `l`, one after each step, and `g` before the first step satisfy the
+backward recursion as inequalities. How they were chosen does not matter. -/
+def Super (T : G → Bool) : List (Op G × (G → ℚ)) → (G → ℚ) → Prop
+  | [], g => ∀ x, (if T x then 1 else 0) ≤ g x
+  | (.flip f r, k) :: l, g => (∀ x, k x + r * k (x + f) ≤ g x) ∧ Super T l k
+  | (.check P, k) :: l, g => (∀ x, (if P x then k x else 0) ≤ g x) ∧ Super T l k
+
+/-- A chain of step-by-step inequalities is an upper bound on the weight of all completions. -/
+theorem le_super (T : G → Bool) : ∀ (l : List (Op G × (G → ℚ))) (g : G → ℚ), Nonneg (l.map Prod.fst) →
+    Super T l g → ∀ x, compl T (l.map Prod.fst) x ≤ g x
+  | [], _, _, h, x => h x
+  | (.flip f r, k) :: l, g, hn, h, x => by
+      have ih := le_super T l k hn.2 h.2
+      have h1 := ih x
+      have h2 := mul_le_mul_of_nonneg_left (ih (x + f)) hn.1
+      have h3 := h.1 x
+      simp only [List.map_cons, compl]; linarith
+  | (.check P, k) :: l, g, hn, h, x => by
+      have ih := le_super T l k hn h.2 x
+      have h3 := h.1 x
+      simp only [List.map_cons, compl]
+      cases hP : P x <;> simp only [hP, ite_true, Bool.false_eq_true, ite_false] at h3 ⊢ <;> linarith
+
+/-- Weighted tables: `t` depends on the tracked parities, `u` is the product of the weights of the untracked
+parities that the mechanism touches, `z` that of the untouched ones. The inequality for a mechanism has to be
+checked without `z`, that is, for the few patterns of the touched parities only. -/
+theorem weighted_flip (t t' u u' z : G → ℚ) (f : G) (r : ℚ) (hz : ∀ x, 0 ≤ z x) (hf : ∀ x, z (x + f) = z x)
+    (h : ∀ x, t x * u x + r * (t (x + f) * u (x + f)) ≤ t' x * u' x) (x : G) :
+    t x * (u x * z x) + r * (t (x + f) * (u (x + f) * z (x + f))) ≤ t' x * (u' x * z x) := by
+  have := mul_le_mul_of_nonneg_right (h x) (hz x)
+  rw [hf]; linarith
+
+/-- A tracked parity may be replaced by a weight `v`: `t x ≤ t' x * v x` keeps the bound. With `v = 1` this is
+`forget`. -/
+theorem weighted_forget (t t' v w : G → ℚ) (hw : ∀ x, 0 ≤ w x) (h : ∀ x, t x ≤ t' x * v x) (x : G) :
+    t x * w x ≤ t' x * (v x * w x) := by
+  have := mul_le_mul_of_nonneg_right (h x) (hw x)
+  linarith
 
 /-! ## The pruned forward recursion -/
 
