@@ -18,3 +18,4 @@ import QecCert.LowerBound
 import QecCert.Cells
 import QecCert.Hybrid
 import QecCert.ChainShort
+import QecCert.Degenerate
