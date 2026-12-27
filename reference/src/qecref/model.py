@@ -24,7 +24,6 @@ class ErrorModel:
         if not 0 <= self.observable < dem.num_observables:
             raise ValueError(f"the error model has no observable {self.observable}")
         self.num_detectors, self.num_observables = dem.num_detectors, dem.num_observables
-        self.digest = hashlib.sha256(str(dem).encode()).hexdigest()
 
         merged, apart = {}, []
         for ins in dem.flattened():
@@ -57,6 +56,8 @@ class ErrorModel:
         self.probability = np.array([p for _, p in rows])
         self.begin = np.cumsum([0, *(len(k[0]) for k, _ in rows)], dtype=np.int32)
         flat = np.array([v for k, _ in rows for v in k[0]], np.int32)
+        # Of the numbers, not of the text: Stim writes small numbers differently on Windows.
+        self.digest = hashlib.sha256(b"".join(a.tobytes() for a in (np.array([self.num_detectors], np.int32), self.logical, self.probability, self.begin, flat))).hexdigest()
         self.order, self.open_detectors = self._order(dem, flat)
         place = np.empty(self.num_detectors, np.int32)
         place[self.order] = np.arange(self.num_detectors)
