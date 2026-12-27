@@ -33,6 +33,7 @@ qecref = ["*.so", "*.dll", "*.dylib"]
 [tool.cibuildwheel]
 build = "cp312-*"
 skip = "*-musllinux*"
+archs = "auto64"
 test-requires = ["pytest"]
 test-command = "pytest -q {package}/tests"
 

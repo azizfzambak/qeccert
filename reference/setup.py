@@ -24,6 +24,8 @@ def machine():
 
 
 def variants():
+    if sys.maxsize < 2**32:
+        raise SystemExit("qecref needs a 64-bit Python")
     if machine() in ("x86_64", "amd64"):
         return {"v4": ["-march=x86-64-v4"], "v3": ["-march=x86-64-v3"], "base": ["-march=x86-64"]}
     if machine() in ("arm64", "aarch64"):
