@@ -1,0 +1,54 @@
+name: reference tool
+on:
+  push:
+    paths: ["reference/**", ".github/workflows/reference.yml"]
+  pull_request:
+    paths: ["reference/**", ".github/workflows/reference.yml"]
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # builds one wheel, installs it into an empty environment and runs the tests there
+      - run: python -m pip install cibuildwheel==4.4.0
+      - run: python -m cibuildwheel reference --output-dir wheels
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.os }}
+          path: wheels/*.whl
+  from-source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: python -m pip install "./reference[test]"
+      - run: qecref demo
+      - run: python -m pytest -q reference/tests
+  attach:
+    if: github.event_name == 'release'
+    needs: [wheels, from-source]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: wheels
+          merge-multiple: true
+      - run: gh release upload "$TAG" wheels/*.whl --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}

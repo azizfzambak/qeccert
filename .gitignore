@@ -8,3 +8,6 @@ paper*/*.out
 certifier/pm_duals
 build/
 *.exe
+*.egg-info/
+reference/src/qecref/core_*
+reference/dist/
