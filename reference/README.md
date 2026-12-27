@@ -93,7 +93,7 @@ data and gives no proof. `--setting main` is about twice as fast as the default 
 
 - At most 127 detectors open at the same time: surface codes with full circuit noise up to about distance 9.
 - Effort grows fast with distance, length and noise. On Google's distance-7 chip data with 10 cycles about 97 % of the shots are certified, half of them
-  within about a second; with 30 cycles about 70 %, in minutes per shot.
+  within 1.5 seconds; with 30 cycles about 70 %, in minutes per shot.
 - A shot that reaches the last stage at distance 7 needs one to several GB of memory. Use fewer `--jobs` or `--effort standard` if memory is short.
 
 ## Tests

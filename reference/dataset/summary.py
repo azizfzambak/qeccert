@@ -36,5 +36,5 @@ for d in (5, 7):
         r = compare(join(sets), np.concatenate([flips(f / f"{name}.b8") for f in folders]), np.concatenate(actual))
         out.setdefault(f"d{d}", {})[name[10:]] = r.as_dict()
         print(f"| {name[10:]} | {r.optimal} | {r.not_optimal} | {r.open} | {span(r.expected_decoder)} | {span(r.expected_excess)} | {r.failures} |")
-    print(f"| best possible (reference) | {r.certified} | 0 | {r.open} | {span(r.expected_best)} | 0 | {r.failures_reference} |")
+    print(f"| reference | {r.certified} | 0 | {r.open} | {span(r.expected_best)} | 0 | {r.failures_reference} |")
 (HERE / "summary.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8", newline="\n")

@@ -1,0 +1,330 @@
+{
+ "d5": {
+  "google_correlated_matching": {
+   "shots": 8000,
+   "certified": 7997,
+   "optimal": 7871,
+   "not_optimal": 126,
+   "open": 3,
+   "expected_decoder": [
+    251.38941753714886,
+    220.03173005624032,
+    608.7176309167257
+   ],
+   "expected_best": [
+    195.19098025540973,
+    172.64631601323416,
+    561.2946080707263
+   ],
+   "expected_excess": [
+    56.198437281739125,
+    32.47443574814305,
+    62.371609943855645
+   ],
+   "failures": 303,
+   "failures_reference": 250,
+   "decoder_only": 91,
+   "reference_only": 38,
+   "sigma": 4.535803970760339
+  },
+  "google_harmony": {
+   "shots": 8000,
+   "certified": 7997,
+   "optimal": 7929,
+   "not_optimal": 68,
+   "open": 3,
+   "expected_decoder": [
+    212.83568784106268,
+    188.42544436293804,
+    577.1113452234235
+   ],
+   "expected_best": [
+    195.19098025540973,
+    172.64631601323416,
+    561.2946080707263
+   ],
+   "expected_excess": [
+    17.64470758565295,
+    10.202133232125941,
+    21.431341073268243
+   ],
+   "failures": 290,
+   "failures_reference": 250,
+   "decoder_only": 55,
+   "reference_only": 15,
+   "sigma": 4.535803970760339
+  },
+  "google_libra": {
+   "shots": 8000,
+   "certified": 7997,
+   "optimal": 7939,
+   "not_optimal": 58,
+   "open": 3,
+   "expected_decoder": [
+    206.94430228686872,
+    183.33335596491847,
+    572.0192568254039
+   ],
+   "expected_best": [
+    195.19098025540973,
+    172.64631601323416,
+    561.2946080707263
+   ],
+   "expected_excess": [
+    11.753322031458982,
+    7.077328838334976,
+    14.371968671020051
+   ],
+   "failures": 270,
+   "failures_reference": 250,
+   "decoder_only": 40,
+   "reference_only": 20,
+   "sigma": 4.535803970760339
+  },
+  "pymatching": {
+   "shots": 8000,
+   "certified": 7997,
+   "optimal": 7677,
+   "not_optimal": 320,
+   "open": 3,
+   "expected_decoder": [
+    400.37214514794687,
+    351.98142803796657,
+    740.6673288984518
+   ],
+   "expected_best": [
+    195.19098025540973,
+    172.64631601323416,
+    561.2946080707263
+   ],
+   "expected_excess": [
+    205.1811648925371,
+    141.77474534183932,
+    216.97069631361182
+   ],
+   "failures": 429,
+   "failures_reference": 250,
+   "decoder_only": 251,
+   "reference_only": 72,
+   "sigma": 4.535803970760339
+  },
+  "qecref_accurate": {
+   "shots": 8000,
+   "certified": 7997,
+   "optimal": 7991,
+   "not_optimal": 6,
+   "open": 3,
+   "expected_decoder": [
+    195.31399454084857,
+    172.76638393190012,
+    561.4522847923856
+   ],
+   "expected_best": [
+    195.19098025540973,
+    172.64631601323416,
+    561.2946080707263
+   ],
+   "expected_excess": [
+    0.1230142854388297,
+    0.0687623629684182,
+    0.24659108034988608
+   ],
+   "failures": 253,
+   "failures_reference": 250,
+   "decoder_only": 5,
+   "reference_only": 2,
+   "sigma": 4.535803970760339
+  },
+  "qecref_main": {
+   "shots": 8000,
+   "certified": 7997,
+   "optimal": 7986,
+   "not_optimal": 11,
+   "open": 3,
+   "expected_decoder": [
+    195.67494194249002,
+    173.11374212417957,
+    561.7996429846651
+   ],
+   "expected_best": [
+    195.19098025540973,
+    172.64631601323416,
+    561.2946080707263
+   ],
+   "expected_excess": [
+    0.4839616870802783,
+    0.26510124862733164,
+    0.744968579249885
+   ],
+   "failures": 256,
+   "failures_reference": 250,
+   "decoder_only": 9,
+   "reference_only": 3,
+   "sigma": 4.535803970760339
+  }
+ },
+ "d7": {
+  "google_correlated_matching": {
+   "shots": 2000,
+   "certified": 1935,
+   "optimal": 1929,
+   "not_optimal": 6,
+   "open": 65,
+   "expected_decoder": [
+    29.930191201931784,
+    16.51998847618882,
+    434.16421994405033
+   ],
+   "expected_best": [
+    21.65244707263338,
+    12.98893216450579,
+    413.65522211946165
+   ],
+   "expected_excess": [
+    8.277744129298405,
+    1.3286950052494195,
+    39.68930064392791
+   ],
+   "failures": 36,
+   "failures_reference": 33,
+   "decoder_only": 9,
+   "reference_only": 6,
+   "sigma": 2.8095377076496093
+  },
+  "google_harmony": {
+   "shots": 2000,
+   "certified": 1935,
+   "optimal": 1929,
+   "not_optimal": 6,
+   "open": 65,
+   "expected_decoder": [
+    25.849958590596362,
+    15.622869621126714,
+    433.2671010889882
+   ],
+   "expected_best": [
+    21.65244707263338,
+    12.98893216450579,
+    413.65522211946165
+   ],
+   "expected_excess": [
+    4.197511517962983,
+    0.8946237400577068,
+    38.329134198995405
+   ],
+   "failures": 33,
+   "failures_reference": 33,
+   "decoder_only": 6,
+   "reference_only": 6,
+   "sigma": 2.8095377076496093
+  },
+  "google_libra": {
+   "shots": 2000,
+   "certified": 1935,
+   "optimal": 1935,
+   "not_optimal": 0,
+   "open": 65,
+   "expected_decoder": [
+    23.54100719903652,
+    13.50781889723611,
+    431.1520503650976
+   ],
+   "expected_best": [
+    21.65244707263338,
+    12.98893216450579,
+    413.65522211946165
+   ],
+   "expected_excess": [
+    1.8885601264031417,
+    0.0,
+    34.993656491271906
+   ],
+   "failures": 29,
+   "failures_reference": 33,
+   "decoder_only": 1,
+   "reference_only": 5,
+   "sigma": 2.8095377076496093
+  },
+  "pymatching": {
+   "shots": 2000,
+   "certified": 1935,
+   "optimal": 1896,
+   "not_optimal": 39,
+   "open": 65,
+   "expected_decoder": [
+    58.85448350487692,
+    35.8621395145957,
+    453.5063709824572
+   ],
+   "expected_best": [
+    21.65244707263338,
+    12.98893216450579,
+    413.65522211946165
+   ],
+   "expected_excess": [
+    37.20203643224354,
+    12.009882179880943,
+    67.69241554611013
+   ],
+   "failures": 54,
+   "failures_reference": 33,
+   "decoder_only": 36,
+   "reference_only": 15,
+   "sigma": 2.8095377076496093
+  },
+  "qecref_accurate": {
+   "shots": 2000,
+   "certified": 1935,
+   "optimal": 1935,
+   "not_optimal": 0,
+   "open": 65,
+   "expected_decoder": [
+    21.77144996295577,
+    13.106321108791523,
+    430.75055257665304
+   ],
+   "expected_best": [
+    21.65244707263338,
+    12.98893216450579,
+    413.65522211946165
+   ],
+   "expected_excess": [
+    0.1190028903223892,
+    0.0,
+    34.190660914382725
+   ],
+   "failures": 31,
+   "failures_reference": 33,
+   "decoder_only": 0,
+   "reference_only": 2,
+   "sigma": 2.8095377076496093
+  },
+  "qecref_main": {
+   "shots": 2000,
+   "certified": 1935,
+   "optimal": 1935,
+   "not_optimal": 0,
+   "open": 65,
+   "expected_decoder": [
+    21.77144996295577,
+    13.106321108791523,
+    430.75055257665304
+   ],
+   "expected_best": [
+    21.65244707263338,
+    12.98893216450579,
+    413.65522211946165
+   ],
+   "expected_excess": [
+    0.1190028903223892,
+    0.0,
+    34.190660914382725
+   ],
+   "failures": 31,
+   "failures_reference": 33,
+   "decoder_only": 0,
+   "reference_only": 2,
+   "sigma": 2.8095377076496093
+  }
+ }
+}
