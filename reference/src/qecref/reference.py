@@ -107,7 +107,7 @@ def _in_order(jobs, work, items):
         try:
             for item in items:
                 waiting.append(pool.submit(work, item))
-                if len(waiting) >= 4 * jobs:
+                if len(waiting) >= 100 * jobs:         # far ahead, because single shots can take minutes
                     yield waiting.popleft().result()
             while waiting:
                 yield waiting.popleft().result()

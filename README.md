@@ -22,6 +22,10 @@ contradicts it (`refutable`). Also proven in Lean, for the function that runs.
 **Path verdicts.** With `--path=2` the second file is the other end of a path: `constant` means that the decision is right for every model
 between the two, at any common scale; `refutable P Q` names a model in between where it is wrong. Also proven in Lean.
 
+**Reference tool for any decoder.** [`reference/`](reference/README.md) is a separate, installable Python package, `qecref`. It finds the most likely
+logical class of each shot, summed over all faults of the full error model, bounds what it left out, and compares any decoder's predictions with it.
+It comes with 10,000 certified shots of Google's 2024 surface-code experiments. Its method is proven in Lean (`lean/QecCert/PrunedMass.lean`), its C++ program is not.
+
 ## Objectives and results
 
 What the project set out to do, what came out, and on what the claim rests. "Lean" means a theorem about the function that runs.
@@ -146,4 +150,5 @@ This project was developed by Aziz F. Zambak together with Claude (Anthropic); s
 
 ## License
 
-Code: Apache License 2.0 (`LICENSE`). Papers (`paper/`, `paper2/`): CC BY 4.0. The hardware data are not included.
+Code: Apache License 2.0 (`LICENSE`). Papers (`paper/`, `paper2/`): CC BY 4.0. The hardware data are not included, except for the
+shots in `reference/dataset/`, which are derived from Google Quantum AI's data (doi:10.5281/zenodo.13273331) and under CC BY 4.0.

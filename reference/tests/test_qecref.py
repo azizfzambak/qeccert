@@ -196,13 +196,20 @@ def test_comparison_counts():
     events, actual = circuit.compile_detector_sampler(seed=3).sample(300, separate_observables=True)
     c = Reference(dem).certify(events)
     best = compare(c, c.decision, actual[:, 0])
-    assert best.optimal == best.certified and best.not_optimal == 0 and best.expected_excess[0] == 0
+    assert best.optimal == best.certified and best.not_optimal == 0 and best.expected_excess[:2] == (0, 0)
     assert best.expected_decoder == pytest.approx(best.expected_best)
     other = c.decision.copy()
     other[::3] ^= 1
     r = compare(c, other, actual[:, 0])
     assert r.not_optimal == c.certified[::3].sum() and r.optimal + r.not_optimal + r.open == r.shots
-    assert r.expected_excess[0] > 0 and r.failures == (other != actual[:, 0]).sum()
+    for x in (r.expected_decoder, r.expected_best, r.expected_excess):
+        assert 0 < x[1] <= x[0] <= x[2]
+    # this model is small enough to know the true value
+    fired = Reference(dem).model.arrange(events)
+    w = np.array([full_recursion(Reference(dem).model, f) for f in fired])
+    truth = 1 - w[np.arange(len(w)), other] / w.sum(1)
+    assert r.expected_decoder[1] <= truth.sum() <= r.expected_decoder[2] and abs(r.expected_decoder[0] - truth.sum()) < .01 * truth.sum()
+    assert r.failures == (other != actual[:, 0]).sum()
     assert r.failures - r.failures_reference == r.decoder_only - r.reference_only
     shots, sure = wrong_shots(c, other)
     assert len(shots) == r.not_optimal and (np.diff(sure) <= 0).all() and (sure > .5).all()

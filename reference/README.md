@@ -7,14 +7,15 @@ most likely answer under your error model, and proves it where it can.** It need
 | Question | Answer |
 |---|---|
 | Is my decoder optimal on this shot? | `certified` decision, equal to yours or not |
-| How many failures could a better decoder avoid? | an interval that holds for all shots, also the ones without proof |
-| Is the decoder the problem, or the noise model? | if the *reference* fails much more often than the model says, no decoder built on this model fixes it |
+| How many failures could a better decoder avoid? | an estimate and a proven interval, over all shots, also the ones without proof |
+| Is the decoder the problem, or the noise model? | if the *reference* fails much more often than the model expects, no better decoder for this model fixes it |
 
 It is a tool for testing, not for real time: a shot takes from milliseconds to minutes.
 
 ## Install
 
-Python 3.10 or newer on Linux, Windows or macOS, x86-64 or arm64. No special processor is needed.
+Python 3.10 or newer, 64 bit, on Linux, Windows or macOS. No special processor is needed. On Linux with an ARM processor there are no ready-made
+wheels, neither of qecref nor of Stim, so both are compiled during the installation, which takes long.
 
 ```sh
 # from the wheels attached to a release: https://github.com/azizfzambak/qeccert/releases
@@ -65,6 +66,13 @@ shots, sure = wrong_shots(result, my_predictions)        # where the decoder is 
 | `stage`, `seconds` | effort that was needed |
 
 A decision is certified if `mass` of its class exceeds `mass + charge` of the other.
+
+### Reading a comparison
+
+- *Expected failures* are what the model predicts for exactly these detection events. The first number is an estimate from the summed weights. The
+  proven interval around it is wide, because the program stops working on a shot as soon as its decision is proven.
+- *Avoidable* is the part that the most likely decisions would have saved.
+- *Reference against the model* compares the failures seen with the estimate. Large positive values mean that the device is worse than the model.
 
 ### The fast decoder
 

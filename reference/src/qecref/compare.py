@@ -12,7 +12,8 @@ class Comparison:
     optimal: int                  # ... and the decoder decided the same
     not_optimal: int              # ... and the decoder decided otherwise
     open: int                     # no proof, or an impossible shot
-    # Expected number of failures on these shots under the model, as proven intervals
+    # Expected number of failures on these shots under the model: estimate from the kept masses, proven lower and upper bound.
+    # The bounds are wide because a shot is finished as soon as its decision is proven.
     expected_decoder: tuple
     expected_best: tuple          # of the most likely decision; no decoder can have fewer
     expected_excess: tuple        # the difference
@@ -21,14 +22,14 @@ class Comparison:
     failures_reference: int | None = None                # of the reference, with its guess on the open shots
     decoder_only: int | None = None                      # shots where only the decoder failed
     reference_only: int | None = None
-    sigma: float | None = None    # observed failures of the reference minus expected ones, in standard deviations of the model
+    sigma: float | None = None    # observed failures of the reference minus the estimate, in standard deviations of the model
 
     def as_dict(self):
         return asdict(self)
 
     def __str__(self):
         def span(x):
-            return f"{x[0]:.2f}" if x[1] - x[0] < 0.005 else f"{x[0]:.2f} to {x[1]:.2f}"
+            return f"{x[0]:<8.2f} proven: {x[1]:.2f} to {x[2]:.2f}"
         n = self.shots
         lines = [f"shots compared                          {n}",
                  f"most likely decision proven             {self.certified} ({self.certified / n:.1%})",
@@ -65,19 +66,21 @@ def compare(certificates, predictions, actual=None):
     best_high = np.where((c.p1_low <= .5) & (c.p1_high >= .5), .5, np.minimum(c.p1_high, 1 - c.p1_low))
     ok = c.certified
 
-    def total(a, b):
-        return max(0.0, float(a.sum())), float(b.sum())
+    kept = c.mass_0 + c.mass_1
+    p1 = np.clip(np.divide(c.mass_1, kept, out=np.full(n, .5), where=kept > 0), c.p1_low, c.p1_high)
+    fail, best = np.where(d == 1, 1 - p1, p1), np.minimum(p1, 1 - p1)
+
+    def total(x, a, b):
+        return float(x.sum()), max(0.0, float(a.sum())), float(b.sum())
     r = Comparison(n, int(ok.sum()), int((ok & (d == c.decision)).sum()), int((ok & (d != c.decision)).sum()), int((~ok).sum()),
-                   total(low, high), total(best_low, best_high), total(np.maximum(0, 2 * low - 1), np.maximum(0, 2 * high - 1)))
+                   total(fail, low, high), total(best, best_low, best_high), total(fail - best, np.maximum(0, 2 * low - 1), np.maximum(0, 2 * high - 1)))
     if actual is not None:
         a = bits(actual, "actual flips")
         mine, theirs = c.decision != a, d != a
         r.failures, r.failures_reference = int(theirs.sum()), int(mine.sum())
         r.decoder_only, r.reference_only = int((theirs & ~mine).sum()), int((mine & ~theirs).sum())
-        p1 = (c.p1_low + c.p1_high) / 2
-        fail = np.where(c.decision == 1, 1 - p1, p1)
-        spread = math.sqrt((fail * (1 - fail)).sum())
-        r.sigma = float((mine.sum() - fail.sum()) / spread) if spread else 0.0
+        spread = math.sqrt((best * (1 - best)).sum())
+        r.sigma = float((mine.sum() - best.sum()) / spread) if spread else 0.0
     return r
 
 
