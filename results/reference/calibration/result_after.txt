@@ -1,0 +1,4 @@
+experiments with identical model shots: 4; predicted failures real 4798, model 2757, model weighted to the real event counts 2876
+real: shots with risk below 0.05: predicted 1143, counted 2356; all failures 11357
+model: shots with risk below 0.05: predicted 872, counted 954; all failures 5635
+ten consecutive parts, all experiments: predicted [929 891 887 841 917 906 952 915 895 940] counted [1181 1063 1139 1084 1175 1136 1170 1117 1095 1197]

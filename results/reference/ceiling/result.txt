@@ -1,0 +1,39 @@
+c=1 loose or open 1311 | uncertified 4, P(U) 0.2000% upper 0.4571% | ceiling2 0.0865% upper 0.6574% | failures 57 = 2.850%
+   t of the open shots [1.   2.17 4.23 6.77]
+   5c certified: shots 1996 failures 54 largest expected 42.33 p 0.0266 | kept-mass estimate at c=1 40.46
+   5c all: shots 2000 failures 57 largest expected 45.20 p 0.0264 | kept-mass estimate at c=1 42.21
+   5c cert d5X: shots 999 failures 28 largest expected 22.10 p 0.0946 | kept-mass estimate at c=1 21.38
+   5c cert d5Z: shots 997 failures 26 largest expected 20.24 p 0.0921 | kept-mass estimate at c=1 19.08
+   5c cert q<=.05: shots 1816 failures 5 largest expected 6.32 p 0.7588 | kept-mass estimate at c=1 5.58
+   5c cert q>.05: shots 180 failures 49 largest expected 36.01 p 0.0083 | kept-mass estimate at c=1 34.88
+c=1.05 loose or open 1544 | uncertified 58, P(U) 2.9000% upper 3.5960% | ceiling2 0.9404% upper 1.7666% | failures 57 = 2.850%
+   t of the open shots [1.06 1.06 1.07 1.12 1.13 1.17 1.17 1.2  1.2  1.23 1.24 1.25]
+   5c certified: shots 1942 failures 30 largest expected 51.75 p 0.9999 | kept-mass estimate at c=1 21.34
+   5c all: shots 2000 failures 57 largest expected 90.16 p 1.0000 | kept-mass estimate at c=1 42.21
+   5c cert d5X: shots 972 failures 18 largest expected 27.85 p 0.9909 | kept-mass estimate at c=1 11.35
+   5c cert d5Z: shots 970 failures 12 largest expected 23.90 p 0.9991 | kept-mass estimate at c=1 9.99
+   5c cert q<=.05: shots 1706 failures 1 largest expected 7.16 p 0.9993 | kept-mass estimate at c=1 2.40
+   5c cert q>.05: shots 236 failures 29 largest expected 44.60 p 0.9985 | kept-mass estimate at c=1 18.94
+c=1.1 loose or open 1611 | uncertified 117, P(U) 5.8500% upper 6.7874% | ceiling2 2.7902% upper 4.0061% | failures 57 = 2.850%
+   t of the open shots [1.   1.01 1.02 1.04 1.07 1.1  1.13 1.15 1.15 1.16 1.2  1.23]
+   5c certified: shots 1883 failures 15 largest expected 65.51 p 1.0000 | kept-mass estimate at c=1 11.58
+   5c all: shots 2000 failures 57 largest expected 151.92 p 1.0000 | kept-mass estimate at c=1 42.21
+   5c cert d5X: shots 937 failures 7 largest expected 33.47 p 1.0000 | kept-mass estimate at c=1 5.71
+   5c cert d5Z: shots 946 failures 8 largest expected 32.05 p 1.0000 | kept-mass estimate at c=1 5.87
+   5c cert q<=.05: shots 1584 failures 1 largest expected 7.75 p 0.9996 | kept-mass estimate at c=1 1.14
+   5c cert q>.05: shots 299 failures 14 largest expected 57.77 p 1.0000 | kept-mass estimate at c=1 10.44
+1 slack sum 2.989224288605273 best possible with this test: open 0 ceiling2 0.0
+  slack> 0.001 113 left out 0.543886441677382
+  slack> 0.003 66 left out 0.6252911401132804
+  slack> 0.005 45 left out 0.7058056605104897
+  slack> 0.01 26 left out 0.8326381462587344
+1.05 slack sum 4.251484564111696 best possible with this test: open 56 ceiling2 0.008199264584092985
+  slack> 0.001 244 left out 0.6828745390404842
+  slack> 0.003 106 left out 0.9132588594126088
+  slack> 0.005 80 left out 1.0121036428106758
+  slack> 0.01 53 left out 1.2011181392875736
+1.1 slack sum 6.0644104386257816 best possible with this test: open 113 ceiling2 0.026021306000961482
+  slack> 0.001 457 left out 0.7137764369792907
+  slack> 0.003 205 left out 1.1433748328059352
+  slack> 0.005 133 left out 1.4269533004437664
+  slack> 0.01 79 left out 1.8002787252331671

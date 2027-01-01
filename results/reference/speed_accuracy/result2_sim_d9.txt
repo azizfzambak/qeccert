@@ -1,0 +1,2 @@
+d=9 p=0.006 8000 shots: corr matching 64 | main 46 (only it wrong 20, only matching wrong 38) no state 0 | us/round 290 median 258 |  updates 131447, mechanisms kept 1577 of 12705, segments 78.0, run again 0.01
+d=9 p=0.006 8000 shots: corr matching 64 | accurate 44 (only it wrong 15, only matching wrong 35) no state 0 | us/round 683 median 596 |  updates 285802, mechanisms kept 1577 of 12705, segments 67.5, run again 0.01

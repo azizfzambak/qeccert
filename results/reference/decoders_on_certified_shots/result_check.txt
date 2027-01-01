@@ -1,0 +1,16 @@
+d5_at_q4_7_X_r10 2 certificate: decision 1, ln mass class 0 in [-65.558232, -65.556131], class 1 in [-65.554928, -65.551672], p1 in [0.500301, 0.501640]
+d5_at_q4_7_X_r10 2 Frontier K=4096 Delta=12: 0, ln mass -65.597519, -65.731696, p1 0.466506, widest 832, 1 s
+d5_at_q4_7_X_r10 2 Frontier K=65536 Delta=18: 0, ln mass -65.559278, -65.561028, p1 0.499562, widest 10144, 2 s
+d5_at_q4_7_X_r10 2 Frontier K=1000000 Delta=24: 1, ln mass -65.558182, -65.554903, p1 0.500820, widest 77456, 17 s
+d5_at_q6_9_Z_r10 667 certificate: decision 1, ln mass class 0 in [-74.874057, -74.854432], class 1 in [-74.842706, -74.827394], p1 in [0.502931, 0.511664]
+d5_at_q6_9_Z_r10 667 Frontier K=4096 Delta=12: 0, ln mass -74.942095, -75.057404, p1 0.471205, widest 1100, 1 s
+d5_at_q6_9_Z_r10 667 Frontier K=65536 Delta=18: 1, ln mass -74.876940, -74.852586, p1 0.506088, widest 14280, 2 s
+d5_at_q6_9_Z_r10 667 Frontier K=1000000 Delta=24: 1, ln mass -74.874082, -74.842789, p1 0.507823, widest 129052, 32 s
+d5_at_q6_9_Z_r10 962 certificate: decision 1, ln mass class 0 in [-50.475427, -50.468458], class 1 in [-50.461588, -50.458206], p1 in [0.501718, 0.504305]
+d5_at_q6_9_Z_r10 962 Frontier K=4096 Delta=12: 0, ln mass -50.504223, -50.532243, p1 0.492996, widest 454, 1 s
+d5_at_q6_9_Z_r10 962 Frontier K=65536 Delta=18: 1, ln mass -50.477488, -50.462607, p1 0.503720, widest 3318, 1 s
+d5_at_q6_9_Z_r10 962 Frontier K=1000000 Delta=24: 1, ln mass -50.475198, -50.461393, p1 0.503451, widest 30904, 7 s
+d5_at_q8_7_Z_r10 776 certificate: decision 0, ln mass class 0 in [-90.226007, -90.211000], class 1 in [-90.285866, -90.275467], p1 in [0.481292, 0.487638]
+d5_at_q8_7_Z_r10 776 Frontier K=4096 Delta=12: 1, ln mass -90.381062, -90.379524, p1 0.500384, widest 4750, 1 s
+d5_at_q8_7_Z_r10 776 Frontier K=65536 Delta=18: 0, ln mass -90.234157, -90.291607, p1 0.485641, widest 79542, 13 s
+d5_at_q8_7_Z_r10 776 Frontier K=1000000 Delta=24: 0, ln mass -90.226164, -90.285963, p1 0.485055, widest 908678, 160 s

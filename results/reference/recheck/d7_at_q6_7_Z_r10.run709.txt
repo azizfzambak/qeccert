@@ -1,0 +1,6 @@
+# 8135 mechanisms, 480 detectors
+48 0 proven 116766
+49 0 proven 30886
+50 1 proven 14755
+52 1 proven 9224
+53 0 proven 6035

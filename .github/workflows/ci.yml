@@ -32,3 +32,13 @@ jobs:
         run: scripts/build_pm_duals.sh
       - name: verify
         run: python scripts/verify.py
+      # the program of the third paper: compile it with its proof, then compare it with Stim and with exact enumeration
+      - name: proven program for class sums
+        if: runner.os == 'Linux'
+        run: |
+          cd lean/recheck
+          bash build.sh | tee build.log
+          # "!" alone would not stop the step under "bash -e"
+          if grep -n "sorry" build.log; then exit 1; fi
+          test "$(grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]" build.log)" = 2
+          python test_recheck.py ./recheck ./hints ../../reference/dataset

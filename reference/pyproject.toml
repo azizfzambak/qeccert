@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qecref"
+version = "0.6.0"
+description = "Compare any decoder with the most likely decision of the error model, shot by shot, with certified bounds"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Aziz F. Zambak" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "stim>=1.13"]
+keywords = ["quantum error correction", "decoder", "maximum likelihood", "surface code", "certificate"]
+
+[project.urls]
+Repository = "https://github.com/azizfzambak/qeccert"
+
+[project.scripts]
+qecref = "qecref.cli:main"
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["qecref"]
+
+[tool.setuptools.package-data]
+qecref = ["*.so", "*.dll", "*.dylib"]
+
+[tool.cibuildwheel]
+build = "cp312-*"
+skip = "*-musllinux*"
+archs = "auto64"
+test-requires = ["pytest"]
+test-command = "pytest -q {package}/tests"
+
+[tool.cibuildwheel.linux]
+manylinux-x86_64-image = "manylinux_2_28"
+repair-wheel-command = "auditwheel repair -w {dest_dir} {wheel}"

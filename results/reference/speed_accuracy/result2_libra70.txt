@@ -1,0 +1,12 @@
+== accurate, 70 cycles, vs Libra
+d7 70 cycles, 40000 shots: failures ours 3764 (9.410 %), reference 4347 (10.867 %)
+d7 RATIO ours / Libra: 0.851 [0.829, 0.874]
+== main, 70 cycles, vs Libra
+d7 70 cycles, 40000 shots: failures ours 3905 (9.763 %), reference 4347 (10.867 %)
+d7 RATIO ours / Libra: 0.887 [0.863, 0.912]
+== accurate, 70 cycles, vs Libra
+d5 70 cycles, 80000 shots: failures ours 14694 (18.367 %), reference 15569 (19.461 %)
+d5 RATIO ours / Libra: 0.927 [0.914, 0.941]
+== main, 70 cycles, vs Libra
+d5 70 cycles, 80000 shots: failures ours 14757 (18.446 %), reference 15569 (19.461 %)
+d5 RATIO ours / Libra: 0.932 [0.919, 0.946]

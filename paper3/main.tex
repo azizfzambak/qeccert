@@ -1,0 +1,555 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,textcomp}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,pgfplots,xcolor}
+\usetikzlibrary{arrows.meta,positioning}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage[skip=5pt]{caption}
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\inlean}{\textnormal{[Lean]}}
+\newcommand{\onpaper}{\textnormal{[paper proof]}}
+\definecolor{sone}{HTML}{257DE0}
+\definecolor{stwo}{HTML}{F47230}
+\definecolor{grid}{HTML}{E7E7E7}
+\definecolor{inktwo}{HTML}{666666}
+\input{numbers}
+\newcommand{\RepoURL}{\url{https://github.com/azizfzambak/qeccert}}
+
+\hypersetup{pdftitle={Certified reference decisions for testing surface-code decoders on hardware data},pdfauthor={Aziz F. Zambak}}
+\title{\textbf{Certified reference decisions for testing\\ surface-code decoders on hardware data}}
+\author{Aziz F. Zambak\\[2pt]
+\normalsize Middle East Technical University, Ankara, T\"urkiye\\
+\normalsize ORCID: \href{https://orcid.org/0000-0003-2905-1218}{0000-0003-2905-1218}\quad
+\texttt{zambak@metu.edu.tr}}
+\date{January 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent When a quantum error-correction decoder fails on a shot, either it missed the most likely explanation of the detection events, or the most
+likely explanation was wrong. Failure counts do not separate the two. We describe a reference tool that does so shot by shot. For a given detector
+error model it sums the probabilities of all faults in each logical class with a pruned recursion, bounds everything the pruning discards, and
+reports the more likely class together with a proof that it is the more likely one. The accounting of discarded mass is known from probabilistic
+inference; what makes it work here is a backward bound that tracks only some of the open parities. The soundness of the method is proven in Lean~4 for exact
+arithmetic. The fast program that carries it out is tested, not proven, but a second, slower program, whose compiled function is itself proven sound in Lean, computed the class sums again and confirmed all \LeanFive\ certified decisions at distance~5. On data of Google's 105-qubit processor with ten cycles, the best decision under the published error model is certified for
+\CertFive\ of \ShotsFive\ shots at distance~5 and for \CertSeven\ of \ShotsSeven\ at distance~7. Against these references, at distance~5,
+Guided Frontier takes a provably non-optimal decision on \NotGuidedFive\ shots, Tesseract and Libra on \NotTesseractFive\ each, and matching without correlations on \NotMatchingFive.
+The bounds also limit how often the best decisions should fail if the model were true. A planned confirmation on \FreshShots\ new shots of an excess seen earlier was inconclusive. On all \OddShots\ distance-5 shots for which the failures of exact decoding have been published, our decisions fail \OddFail\ times, while the model allows at most \OddHigh\ expected failures. This limit comes from the tested program, not from the proven one. The excess has $p\le\OddP$ if shots are independent, as the model says, and $p<10^{-6}$ if only blocks of 10,000 shots are. The published model promises too much. Tool, certificates and all decisions are open.
+\end{abstract}
+
+\section{Introduction}
+
+Decoders for the surface code~\cite{dennis2002} are compared by their logical error rates. On hardware data this has two weaknesses. Good decoders differ on few shots, so large samples are needed to
+rank them. And the number does not say how much is left to gain: a decoder that fails on 3\,\% of the shots may be far from the best possible one or may already be the best
+possible one for its error model.
+
+Both questions have an answer if one knows, for each shot, the \emph{most likely logical class} given the detection events. This is the decision that no decoder with the same
+error model can improve on. Computing it means summing the probabilities of all faults in a class. At distance~5 and ten cycles this can still be done exactly by tensor-network
+contraction~\cite{cao2026}; at distance~7 the same authors find the full network ``out of reach of exact contraction''. Approximate class sums by a pruned recursion are fast and accurate~\cite{leverrier2026,leverrier2026guided}, but a
+pruned sum alone does not show that the decision is right, because nobody knows what was thrown away.
+
+This paper addresses that gap for the purpose of testing. We bound the discarded part, shot by shot, tightly enough that the decision is proven on nearly all shots of a real
+experiment. The result is a reference against which any decoder can be compared, without access to its internals.
+
+\pagebreak
+\paragraph{Contributions.}\nopagebreak
+\begin{enumerate}
+\item \emph{A certificate for pruned class sums that is tight enough for hardware data} (Section~\ref{sec:method}). The known accounting of discarded mass is brought to a class-summing recursion that merges equal
+open syndromes. A backward bound that tracks only some parities, and each only for a part of the time it is open, keeps the charge small. Soundness of the method is proven in Lean~4, and so is a second program that computes the class sums again (Section~\ref{sec:trust}).
+\item \emph{Certified best decisions on hardware shots} (Section~\ref{sec:data}): \CertPctFive\,\% at distance~5 and \CertPctSeven\,\% at distance~7, for circuit-level models with thousands of mechanisms.
+\item \emph{A test of eleven decoder settings against them} (Section~\ref{sec:decoders}). It separates strong decoders at distance~5 on a sample far too small to rank them by failures.
+\item \emph{A test of the model by the failures of its best decisions} (Section~\ref{sec:chip}), with upper limits on the expected number. On 200,000 distance-5 shots of the chip the best decisions fail more often than the published model allows. The limits for these shots come from the tested program; those for 8,000 shots are also confirmed by the proven one.
+\item \emph{An installable tool and a data set} (Section~\ref{sec:tool}).
+\end{enumerate}
+
+\paragraph{What we do not claim.} The principle of the certificate and the rule for deciding between two classes are known, see Section~\ref{sec:related}. We do not present a new best decoder: at distance~7 Guided Frontier is
+slightly more accurate than our fast decoder (Section~\ref{sec:tool}), and at distance~5 exact contraction with learned rates makes fewer errors~\cite{cao2026}. ``Optimal'' always means \emph{most likely under the given error model}. Such a decision
+can be wrong on the shot, and on a real device the model is never exact.
+
+Two earlier papers treat a different notion. There a decision is right if the single most likely fault lies in the decided class; it is certified for matching models, for one model~\cite{zambakqeccert} or for a family of models~\cite{zambakregions}.
+Here the total probability of a class decides.
+
+\section{Class sums with a proof}\label{sec:method}
+
+\paragraph{Model.} A detector error model is a finite set $E$ of independent mechanisms. Mechanism $e$ occurs with probability $p_e$, flips a set $\partial e$ of detectors, and flips the logical observable if
+$\lambda_e=1$. Let $r_e=p_e/(1-p_e)$ be its odds. For observed detection events $s$ and a logical value $c\in\{0,1\}$ the \emph{class weight} is
+\begin{equation}
+Z_c(s)=\sum_{F\subseteq E:\ \partial F=s,\ \lambda_F=c}\ \prod_{e\in F} r_e ,\qquad P(c\mid s)=\frac{Z_c(s)}{Z_0(s)+Z_1(s)} ,
+\end{equation}
+where $\partial F$ and $\lambda_F$ are sums modulo two. The best decision is the class with the larger weight. Mechanisms with more than two detectors are allowed; no decomposition into edges is made. Mechanisms with the same effect are merged by $p=p_1(1-p_2)+p_2(1-p_1)$, which leaves the distribution of effects unchanged; the published models used below contain no such pairs.
+
+\paragraph{Forward recursion.} The mechanisms are processed in a fixed order. A state $x$ holds the parities of the detectors that are open, that is, touched by a mechanism already processed and by one still to come, and the logical value.
+Its mass $m(x)$ is the total weight of the partial faults that lead to it. A mechanism with flip $f$ and odds $r$ sends mass $r\,m(x)$ to $x+f$ and leaves $m(x)$ at $x$;
+equal states are merged. When no later mechanism touches a detector, its parity is tested against $s$, and states that fail the test are dropped. At the end the masses of the two remaining states
+are $Z_0$ and $Z_1$. This is the recursion of the Frontier decoder~\cite{leverrier2026}. The number of states is far too large at distance~7, so states of low weight must be discarded.
+
+\paragraph{What a discarded state can still contribute.} Let $h_{i,c}(x)$ be the total weight of all ways to complete state $x$ after step $i$ that pass every later test and end in class $c$. If a state of mass $m$ is discarded, $Z_c$ loses exactly $m\,h_{i,c}(x)$.
+The function $h$ satisfies a backward recursion,
+\begin{equation}\label{eq:back}
+\begin{aligned}
+h_{i-1}(x)&=h_i(x)+r\,h_i(x+f) &&\text{for a mechanism},\\
+h_{i-1}(x)&=[x_v=s_v]\,h_i(x) &&\text{for the test of detector $v$},
+\end{aligned}
+\end{equation}
+whose tables are as large as the problem itself. But an upper bound is enough.
+
+\begin{proposition}[\inlean{} \lean{le\_super}]\label{prop:super}
+Let $g_i$ be functions that satisfy~\eqref{eq:back} with ``$\ge$'' instead of ``$=$'' at every step, and $g_{\mathrm{end}}(x)\ge[x\text{ is in class }c]$. Then $g_i\ge h_{i,c}$ for all $i$.
+\end{proposition}
+
+It does not matter how the $g_i$ were found, and this gives the freedom to make them small. We use three relaxations.
+\begin{itemize}
+\item \emph{Ignore a test.} Replacing $[x_v=s_v]$ by 1 only enlarges $g$, and the parity of $v$ need not be stored.
+\item \emph{Forget a parity by the maximum.} At any step, $g(x)$ may be replaced by $\max(g(x),g(x+v))$. From there on, going backwards, the table no longer depends on the parity of $v$. So a parity can be tracked for only the last part of the time it is open.
+\item \emph{Weights on untracked parities.} A table $T$ over the tracked parities is multiplied by one factor $w_u(x_u)$ for each open parity $u$ that is not tracked. States whose untracked parities are unlikely are then charged less.
+\end{itemize}
+The third relaxation needs two inequalities, one for each kind of step. Write $y$ for the tracked parities of a state and $b$ for the pattern of its untracked ones. If tracking of $u$ stops, a new table $T'$ and a weight $w_u$ are valid when
+\begin{equation}\label{eq:forget}
+T(y,b_u)\ \le\ T'(y)\,w_u(b_u)\qquad\text{for all }y\text{ and }b_u\in\{0,1\}\qquad(\lean{weighted\_forget}).
+\end{equation}
+For a mechanism with odds $r$ that flips the tracked parities $\alpha$ and the untracked parities $\beta$, let $w$ and $w'$ be the products of the weights of the touched untracked parities after and before the step. The new table is valid when
+\begin{equation}\label{eq:flip}
+T(y)\,w(b)+r\,T(y+\alpha)\,w(b+\beta)\ \le\ T'(y)\,w'(b)\qquad(\lean{weighted\_flip})
+\end{equation}
+for all $y$ and all patterns $b$ of the touched untracked parities.
+The weights of the untouched parities multiply both sides and cancel, so only $2^{|\beta|}$ patterns have to be looked at. The program chooses $w'>0$ freely and sets $T'(y)$ to the largest quotient, over $b$, of the left-hand side by $w'(b)$, which satisfies~\eqref{eq:flip} by construction.
+With $k$ tracked parities a table has $2^{k+1}$ entries; the program uses $k$ up to 20. Figure~\ref{fig:method} shows the interplay.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,>={Stealth[length=2mm]},box/.style={draw=inktwo,rounded corners=2pt,align=center,inner sep=5pt,minimum height=9mm}]
+\node[box,fill=sone!10] (a) {start state\\ mass 1};
+\node[box,fill=sone!10,right=11mm of a] (b) {merged states\\ masses $m(x)$};
+\node[box,fill=sone!10,right=16mm of b] (c) {kept states};
+\node[box,fill=sone!10,right=14mm of c] (d) {kept sums\\ $K_0,\ K_1$};
+\node[box,fill=stwo!14,below=9mm of c] (e) {discarded states\\ charge $m(x)\,g_{i,c}(x)$};
+\node[box,fill=stwo!14,right=9mm of e] (f) {total charges\\ $C_0,\ C_1$};
+\node[box,below=9mm of e] (g) {tables $g_i$ over the tracked parities, computed backwards from the end of the shot};
+\draw[->] (a)--(b); \draw[->] (b)--node[above]{prune}(c); \draw[->] (c)--(d); \draw[->] (b.south) |- (e.west); \draw[->] (e)--(f);
+\draw[->,dashed] (g)--(e);
+\end{tikzpicture}
+\caption{Forward sum with a proof. Every state that is not kept is charged its mass times an upper bound on what it could still have contributed. The decision for class $a$ is certified if $K_a>K_b+C_b$ for the other class $b$.}\label{fig:method}
+\end{figure}
+
+\begin{theorem}[\inlean{} \lean{run\_sound}, \lean{surface\_decision}]\label{thm:main}
+Let $K_c$ be the kept mass that ends in class $c$, and $C_c$ the sum of $m(x)\,g_{i,c}(x)$ over all states discarded at any step $i$, for functions $g_{i,c}\ge h_{i,c}$. Then, for every rule that selects the states to be kept,
+\[ K_c\ \le\ Z_c(s)\ \le\ K_c+C_c . \]
+In particular, $K_a>K_b+C_b$ implies $Z_a(s)>Z_b(s)$: the best decision is $a$.
+\end{theorem}
+
+\begin{proof}[Idea of the proof]
+Before each step the value $\sum_x m(x)h(x)$ over the list of states is what remains to be added to $Z_c$. A step and the merging of equal states do not change it. Discarding a state lowers it by $m\,h$, which is at least 0 and at most $m\,g$. Induction over the steps gives the enclosure.
+\end{proof}
+
+For tables built from the first two relaxations alone, the theorem \lean{plan\_decision} has no hypothesis on the $g$ left. For weighted tables, Proposition~\ref{prop:super} reduces validity to the inequalities of single steps.
+
+\paragraph{Choices that affect only the effort.} The relaxation is chosen for each shot. The program samples faults from the relaxed problem, finds the detectors whose ignored test is most often violated, tracks these longer, and then drops the tracked parities whose loss raises the bound least. States are ranked for pruning by
+$m\,g$, that is, by the very amount they would be charged. If a decision is not certified, a stage with more parities (12 to 20) and more states ($10^3$ to $3\cdot10^5$) follows, six in all. None of this can make a certificate wrong.
+
+\paragraph{Rounding.} Almost all quantities of the program are upper bounds made of sums and products of non-negative numbers, and every operation is rounded upwards. Four places need more care.
+\begin{itemize}
+\item \emph{Denominators are rounded downwards.} For the odds $p/(1-p)$ the program computes $p-1$ rounded upwards and changes the sign. In~\eqref{eq:flip} it forms $-w'(b)$ by upward-rounded products that start from $-1$, so that $w'(b)$ itself is rounded downwards before the division. The upper limit on $P(c\mid s)$ has the \emph{lower} bound of the other class in its denominator, see Section~\ref{sec:derived}.
+\item \emph{A kept sum also serves as a lower bound.} Rounded upwards, it is too large by a relative error below $5\cdot5\cdot10^{5}\cdot2^{-52}<6\cdot10^{-10}$, since the program accepts at most $5\cdot10^5$ mechanisms and performs at most five roundings for each. A margin of $10^{-9}$ is removed before a kept sum is used as a lower bound, and a certificate also requires the same relative gap on the other side.
+\item \emph{Underflow.} This count holds only for normal numbers. Below $2^{-1022}$ a product can be wrong by up to $2^{-1074}$, whatever its size. Such an error reaches the end of the recursion multiplied by at most $2^G=\prod_e(1+r_e)$, and there are fewer than $2^{45}$ products. A kept sum above $2^{G-997}$ is therefore wrong by less than a further $2^{-32}$ of its value, which the margin covers. The program uses a kept sum as a lower bound only above this value and above $10^{-250}$; otherwise the lower bound is 0 and the shot stays open. In the data set $G$ is at most 27 and the smallest kept sum of a certified shot is about $10^{-65}$; with 30 cycles $G$ is about three times as large and the sums are near $10^{-140}$ at the lowest. (Certificates were always protected by the value $10^{-250}$. For open shots the enclosure of the probabilities was not in an earlier version of the program. The test suite now contains models with class weights down to $10^{-317}$, on which that version printed wrong limits and the present one does not. No number in this paper changes.)
+\item \emph{Reading the probabilities.} The numbers of the model file are converted to the nearest double by Stim. This is not directed, but it changes the weight of a fault set of up to $5\cdot10^5$ mechanisms with $p_e\le\frac12$ by a relative error of at most about $1.1\cdot10^{-10}$, and the margin has room for it on both sides. For the ten published models we compared every converted number with the decimal fraction in the file; the largest relative difference is below $2^{-60}$.
+\end{itemize}
+The rounding direction is set in each thread, and at every start the program tests, for scalar and for vector instructions, that results really are rounded upwards; otherwise it stops. Probabilities of 0 are dropped and a probability of 1 is refused.
+
+\subsection{What has to be trusted, and two independent checks}\label{sec:trust}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{.36\linewidth}p{.27\linewidth}p{.29\linewidth}@{}}
+\toprule
+statement & certifying program (C++) & re-computing program (Lean)\\
+\midrule
+class weight as a sum over all sets of mechanisms & \lean{classWeight}, \lean{mass\_eq} & \lean{classWeight}, \lean{weight\_eq\_sum}\\
+backward tables are upper bounds & \lean{le\_super}, \lean{weighted\_forget}, \lean{weighted\_flip} (method) & \lean{back\_bound} (program)\\
+enclosure of Theorem~\ref{thm:main} & \lean{run\_sound} (method) & \lean{fwd\_up}, \lean{fwd\_dn} (program)\\
+rounding & argument in the text & \lean{up\_mul}, \lean{dn\_mul} (program)\\
+the decided class is the more likely one & \lean{surface\_decision} (method) & \lean{check\_sound} (program)\\
+limit on the risk of a decision & argument in the text & \lean{risk\_sound} (program)\\
+\midrule
+not proven & the program itself & reading of the files; compiler\\
+\bottomrule
+\end{tabular}
+\caption{What is proven in Lean, and about what. ``Method'': a theorem about the recursion in exact arithmetic, not about the C++ code. ``Program'': a theorem about the very function that is compiled and run. Files \lean{lean/QecCert/PrunedMass.lean} and \lean{lean/recheck/Recheck.lean}; neither uses \lean{sorry} or \lean{native\_decide}, and \lean{\#print axioms} lists only the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.}\label{tab:trust}
+\end{table}
+
+\paragraph{The certifying program.} The theorems on the method cover merging, any rule for keeping states, the relaxations, the total charge and the final comparison, in exact arithmetic. They do not cover the C++ program, its rounding, or three shortcuts it takes: children of a state are charged without being created, a table of an earlier position in the same step is used in place of the current one, and mechanisms that
+look alike in the tracked parities are combined. Each of them can only enlarge a charge, for the following reasons.
+\begin{itemize}
+\item A child that is not created is charged the same product as if it had been created and then discarded.
+\item The program works detector by detector: it takes all mechanisms whose first detector is $v$, and then tests $v$. Tables are stored after every third mechanism. The stored table used in place of the current one lies at most two mechanisms earlier in the \emph{same} group, so there is no detector test between the two positions, and $g_{i-1}(x)\ge g_i(x)+r\,g_i(x+f)\ge g_i(x)$. With weights this holds for the whole bound $g=T\,w$, not for $T$ alone; the program therefore stores the weights with each table and always uses the two together.
+\item Mechanisms that flip the same tracked parities are combined by $(1+aX)(1+bX)\le(1+ab)\bigl(1+(a+b)X\bigr)$, entrywise for $a,b\ge0$ and the exchange $X$ of two entries. This is done only in tables \emph{without} weights. There the bound does not depend on the untracked parities at all, so it does not matter which of them the two mechanisms flip. With weights every mechanism is treated by itself, by~\eqref{eq:flip}.
+\end{itemize}
+Still, a mistake in the code would not be noticed by Lean. Two checks address this.
+
+\paragraph{Check 1: a proven program that computes the class sums again.} We wrote a second program in Lean itself, together with a proof about the function that is compiled and run. It reads the error model and the detection events, not the certificate, and carries out both passes of Section~\ref{sec:method} (with the first two relaxations only) in integers of any length. The first program is used only for advice: which parities to track and where to prune. The theorem \lean{check\_sound} says that, \emph{whatever the advice},
+acceptance implies $Z_a(s)>Z_b(s)$ for the exact weights of the model as given. ``As given'' is meant literally: a printed probability such as \texttt{0.00123} is read as the fraction $123/10^5$, not as a floating-point number, and in the theorem the weight of a class is the sum over all fault sets of the products of the integers $q_e$ and $d_e-q_e$ for $p_e=q_e/d_e$. These numbers have some twenty thousand digits and are never computed. What the program computes are fixed-point numbers, stored as integers: masses in units of $2^{-448}$, odds in units of $2^{-64}$, and table entries of at most 64 bits with a common exponent. Whenever digits are dropped, the number is rounded up in the pass that bounds the losing class and down in the pass for the winning class, and the proof covers these roundings. Bad advice can make the program fail, never wrong. It has no code in common with the C++ program. What remains to be trusted is the short code that reads the two files, the Lean kernel for the proof, and the Lean compiler and runtime for the execution.
+
+At distance~5 we gave it all \CertFive\ certified shots: \LeanFive\ decisions were proven again, 14 of them only after a second, more generous advice (\LeanHoursFive\ core hours, median \LeanMedFive\ seconds per shot). At distance~7 it was run on the first 100 certified shots of each basis (a random sample, because the data set lists its shots in the random order in which they were drawn) and proved \LeanSeven\ of \LeanTriedSeven\ (\LeanHoursSeven\ core hours, median \LeanMedSeven\ seconds). The remaining one needed more memory than the 15\,GB of our machine. No shot contradicted its certificate.
+For the proven shots the C++ program is no longer part of what has to be trusted.
+
+The same computation bounds the risk. By the theorem \lean{risk\_sound}, if the program prints $r$ for the decision $a$, then $Z_b(s)\le r\,(Z_0(s)+Z_1(s))$, again whatever the advice. We ran it on all \RiskShots\ distance-5 shots of the data set, with advice that aims at limits within 0.002 of the true value (\RiskHours\ core hours). The proven limits add up to \RiskHigh\ expected failures of the reference; those of the C++ program, found with less effort in Section~\ref{sec:excess}, add up to \TightHigh. On no shot do the two programs contradict each other: the limit of the Lean program is never below the lower limit of the C++ enclosure.
+The code that reads the files was compared with Stim on all ten models, and on 150 random small models the program agreed with an enumeration in exact fractions written in Python.
+
+\paragraph{Check 2: exact contraction.} A second comparison replaces the algorithm. Our own contraction program, written earlier for another purpose, keeps every state and knows no backward bound. With a suitable order of the detectors at most 25 are open, so a distance-5 shot with ten cycles needs a table of $2^{26}$ numbers and about half a minute. It rounds downwards. Counting the roundings gives a worst-case relative width of $1.4\cdot10^{-3}$ for the enclosure of each weight. (Section~\ref{sec:data} reports up to 32 open detectors; that is the order of the certifying program, which was not chosen for this purpose.)
+On \ExactShots\ certified hardware shots, drawn at random with 63 from each distance-5 experiment, both class weights agreed with the enclosures of the certificates without exception, and the likelier class was the certified one on all \ExactAgree. The contraction also decides the \OpenFive\ open distance-5 shots, which are near ties with probabilities of 0.5002, 0.507 and 0.510 for the likelier class. The worst-case width would not do for the first. For these three shots we therefore ran the contraction twice, rounding down and rounding up. This encloses the weights within a relative width of $3.4\cdot10^{-4}$, and the enclosures of the two classes are disjoint, for the closest shot by a relative gap of $5.8\cdot10^{-4}$. Each time the likelier class is the one that our program had guessed. (They stay ``open'' in the data set and in all counts below, because their decision does not come from a certificate.)
+
+\paragraph{Earlier tests.} (i) On 1,120 simulated distance-5 shots with five cycles and exactly known class weights, at several settings, some of them deliberately coarse, no enclosure missed the exact value and no certified decision was wrong. (ii) The same holds for 4,000 distance-3 syndromes, with as few as 4 states kept, against an
+independent program with outward rounding. (iii) The test suite compares with exact rational arithmetic over all faults of random small models. (iv) Section~\ref{sec:decoders} adds a check against a program that is not ours.
+
+\subsection{Quantities derived from the enclosures}\label{sec:derived}
+
+The enclosure of Theorem~\ref{thm:main} gives limits $\ell\le P(c\mid s)\le u$, for open shots too: with $c'$ the other class and $L_c\le Z_c\le U_c$ the bounds after the margins for rounding, $u=U_c/(U_c+L_{c'})$ and $\ell=L_c/(L_c+U_{c'})$. We call them \emph{proven limits} because the method is proven. The numbers come from the tested C++ program, unless we say that the Lean program confirmed them. For a decoder with decision $d(s)$ let $a(s)$ be the best decision. Under the model, and given the detection events of all shots, the expected number of failures of the decoder is $\sum_s P(1-d(s)\mid s)$, and the part that a better
+decoder could avoid is
+\begin{equation}
+\sum_{s:\ d(s)\ne a(s)}\bigl(P(a(s)\mid s)-P(d(s)\mid s)\bigr).
+\end{equation}
+We give proven limits for such sums, and next to them an \emph{estimate} from the kept sums alone. The estimate is close to the truth if little was discarded, but it is not proven.
+
+\begin{proposition}[\onpaper]\label{prop:test}
+Let decisions depend on the detection events only, let $u_i$ be a proven upper limit on the probability, under the model, that the decision on shot $i$ is wrong, given its events, and let shots be independent. Then under the model
+\[ P(\text{at least }k\text{ failures}\mid\text{events})\ \le\ P(X_1+\dots+X_n\ge k),\qquad X_i\text{ independent},\ P(X_i=1)=u_i . \]
+\end{proposition}
+\begin{proof}
+Given the events, failures are independent with probabilities $q_i\le u_i$. Draw $U_i$ uniformly and call shot $i$ failed if $U_i\le q_i$, and $X_i=1$ if $U_i\le u_i$. Every failure then implies $X_i=1$.
+\end{proof}
+
+The right-hand side is computed by convolution in fixed-point integers with every rounding in the safe direction, so the printed values are upper limits. A small value refutes the model, not the decoder: the test uses only the probabilities that the model itself assigns. ``The model'' includes the independence of the shots, which every detector error model assumes; a rejection therefore means that the rates, the mechanisms or this independence are wrong. Section~\ref{sec:chip} looks at the last possibility separately.
+
+\section{Certified decisions on hardware data}\label{sec:data}
+
+\paragraph{Data.} We use the published surface-code memory experiments of Google's 105-qubit processor~\cite{google2024}, with ten cycles: four distance-5 patches and the distance-7 patch, each in the $X$ and the $Z$ basis. From the 50,000 shots of each of the ten experiments,
+1,000 were drawn at random with a fixed seed. The error model is the one published with the data whose rates were optimised by reinforcement learning~\cite{sivak2024} (\texttt{rl\_optimized}). It is the model with which Google's published decisions of correlated matching, Harmony and Libra were made. It has about
+3,700 mechanisms at distance~5 and 8,100 at distance~7, and at most 32 and 59 detectors are open at the same time.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}cclrrrrr@{}}
+\toprule
+$d$ & patch & \multicolumn{1}{r}{shots} & certified & \% & median s & mean s & longest s\\
+\midrule
+\tabinput{tab_coverage}
+\bottomrule
+\end{tabular}
+\caption{Shots whose best decision under the published model is certified; $X$ and $Z$ basis together. Seconds are wall-clock time for one shot on one core, summed over all stages, while four shots were worked on at a time on four cores.}\label{tab:coverage}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.72\linewidth,height=5.6cm,xmode=log,xmin=.02,xmax=600,ymin=0,ymax=104,xlabel={seconds per shot},ylabel={certified shots (\%)},axis lines=left,
+ axis line style={draw=inktwo!60},tick style={draw=inktwo!60},ymajorgrids,xmajorgrids=false,grid style={grid},tick label style={font=\footnotesize,color=inktwo},label style={font=\small,color=inktwo},
+ xtick={.1,1,10,100},xticklabels={0.1,1,10,100},minor tick style={draw=none},clip=false]
+\addplot[sone,line width=1.2pt] table[x=s,y=share]{fig_time_d5.dat};
+\addplot[stwo,line width=1.2pt,densely dashed] table[x=s,y=share]{fig_time_d7.dat};
+\node[font=\small,anchor=south east] at (axis cs:.075,72) {$d=5$};
+\node[font=\small,anchor=north west] at (axis cs:1.7,57) {$d=7$};
+\end{axis}
+\end{tikzpicture}
+\caption{Share of all shots that are certified within a given time, ten cycles.}\label{fig:time}
+\end{figure}
+
+\paragraph{Coverage.} Table~\ref{tab:coverage} and Figure~\ref{fig:time} show the result. At distance~5 all but \OpenFive\ of \ShotsFive\ decisions are certified, half of them within \MedFive\ seconds. At distance~7 it is \CertSeven\ of \ShotsSeven, or \CertPctSeven\,\%, with a median of \MedSeven\ and a mean of \MeanSeven\ seconds; the
+slowest shot took \MaxSeven\ seconds. The method was developed on shots of the same experiments, partly on the same ones, so the coverage is not a blind prediction. On other shots of these experiments, for which no certificate had been computed before, the same settings certified \FreshCert\ of \FreshShots\ at distance~5 and \FreshSevenCert\ of \FreshSevenShots\ at distance~7 (\FreshSevenPct\,\%). The certificates themselves do not depend on this.
+
+\paragraph{The open shots are the hard ones.} At distance~7 the reference fails on \OpenFailSeven\ of the \OpenSeven\ open shots and on \CertFailSeven\ of the \CertSeven\ certified ones. Every statement below about certified distance-7 shots is therefore about the easier part of the data.
+
+\paragraph{Machine.} All runs used virtual machines of one cloud service with four x86 cores with AVX-512 and 15\,GB of memory, under Linux; the program was compiled by g++ with \texttt{-O3} for \texttt{x86-64-v4}. The processor model was not recorded when the certificates were computed. On the present machine (Intel Xeon, family 6, model 207, 2.1\,GHz, Ubuntu 24.04, g++~13.3) we repeated 840 shots and got the same results to the last digit; 360 timed shots took 0.57 to 0.59 times as long in total. All times in this paper should be read with this uncertainty.
+
+\paragraph{Longer experiments.} With 30 cycles at distance~7, \LongCert\ of \LongShots\ shots not used before were certified, with a median of 88 seconds and up to several minutes and gigabytes per shot. At a fixed number of tracked parities the bound loosens with the length of the shot. We have no useful bound that is independent of the length.
+
+\section{Testing decoders}\label{sec:decoders}
+
+Every decoder received the same shots and the same error model as the certificates, so a difference in decision is not a difference in rates. The decisions of correlated matching, Harmony and Libra are those published by Google. The others we ran ourselves, once, with settings fixed beforehand:
+Tesseract~\cite{beni2025} with the two settings of its own paper, the short beam (beam 15, 16 detector orders) and the long beam (20, 21), Guided Frontier~\cite{leverrier2026guided} with default parameters on the whole model and in its faster variant that splits the detectors by check type, Frontier~\cite{leverrier2026} (4,096 states), PyMatching~\cite{higgott2025sparse} without correlations, and two settings of our own fast decoder
+(Section~\ref{sec:tool}). The plan for the runs of Tesseract, Frontier and Guided Frontier was written before they started.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.1pt}\begin{tabular}{@{}lrr@{ }lrrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{$d=5$, \ShotsFive\ shots} & \multicolumn{3}{c}{$d=7$, \ShotsSeven\ shots}\\
+\cmidrule(lr){2-5}\cmidrule(l){6-8}
+decoder & \shortstack[r]{proven not\\ optimal} & \multicolumn{2}{c}{\shortstack{avoidable: estimate\\ {}[proven limits]}} & \shortstack[r]{observed\\ failures} & \shortstack[r]{proven not\\ optimal} & \shortstack[r]{open: differs\\ from guess} & \shortstack[r]{observed\\ failures}\\
+\midrule
+\tabinput{tab_decoders}
+\bottomrule
+\end{tabular}
+\caption{Decoders against the certified decisions. ``Proven not optimal'' counts certified shots (\CertFive\ and \CertSeven) on which the decoder took the other class. ``Avoidable'' is the expected number of failures, under the published model, that the best decisions would save: an estimate from the kept sums and, in brackets, limits proven from the enclosures. It is summed over all \ShotsFive\ shots, the \OpenFive\ open ones included with their wider enclosures. For the reference it is 0 on the certified shots by definition; on the \OpenFive\ open ones its guesses agree with the exact contraction of Section~\ref{sec:trust}.
+On the \OpenSeven\ open distance-7 shots the reference has only a guess, and a difference from it is not an error of the decoder.}\label{tab:decoders}
+\end{table}
+
+\paragraph{Results at distance 5} (Table~\ref{tab:decoders}).
+\begin{itemize}
+\item \emph{Guided Frontier is practically optimal for this model.} It misses the best decision on \NotGuidedFive\ of \CertFive\ certified shots, and both are near ties: the better class has a proven probability of at least \GuidedMissLow\,\% and \GuidedMissHigh\,\%.
+\item \emph{Tesseract pays for its aim, not for a weak search.} It looks for the most likely single fault, not the most likely class. It misses the best decision on \NotTesseractFive\ shots. The wider beam changed no decision at either distance. The estimated price is \AvoidTesseractFive\ avoidable failures, next to the roughly 200 failures that even the best decisions are expected to make (Section~\ref{sec:chip}).
+\item \emph{Equal counts are not equal decisions.} Libra also misses \NotLibraFive, but only \BothTL\ of these shots are the same, and its misses cost more (\AvoidLibraFive).
+\item \emph{Splitting by check type costs accuracy.} The fast variant of Guided Frontier misses \NotCssFive\ shots, the whole model \NotGuidedFive.
+\item \emph{Matching leaves more on the table.} Without correlations it misses the best decision on \NotMatchPct\,\% of the shots, with correlations on \NotCorrPct\,\%.
+\end{itemize}
+The avoidable failures are expectations under the published model. Section~\ref{sec:chip} shows that this model is too confident, so the true cost of a missed decision may differ. The misses do matter on the device: over the eleven settings, the number of missed decisions and the number of observed failures have a rank correlation of \RankCorr. (All settings saw the same shots, so this is a description, not a test.) An outside comparison points the same way. On the 200,000 shots of~\cite{cao2026} Tesseract fails 389 times more often than exact decoding with the same rates, which corresponds to 15.6 failures in \ShotsFive\ shots, above our proven limit of \AvoidHighTesseractFive\ for what the model expects on our shots. The settings of Tesseract there may differ from ours.
+
+The observed failures in the same table hardly separate the strong decoders. The clearest case is the fast variant of Guided Frontier: \AvoidCssFive\ avoidable failures are expected, but by chance it failed only \FailCssFive\ times, less often than Libra. The certified comparison removes this randomness of whether a decision happened to be right.
+
+\paragraph{Results at distance 7.} On the certified shots the better decoders agree with the reference almost everywhere: none or a few misses, against \NotMatchingSeven\ for plain matching. These are the easier shots, so a count of 0 against 3 says little about how strong decoders differ at this distance. Including the \OpenSeven\ open shots does not help: the limits proven for all \ShotsSeven\ shots allow up to \AvoidHighGuidedSeven\ avoidable failures for Guided Frontier and \AvoidHighTesseractSeven\ for Tesseract, against estimates of \AvoidGuidedSeven\ and \AvoidTesseractSeven. On the open shots alone the settings fail between \OpenFailMin\ and \OpenFailMax\ times, the reference \OpenFailSeven\ times. We therefore draw no ranking of the strong decoders at distance~7.
+
+\paragraph{A check of the certificates by an independent program.} On four certified distance-5 shots Frontier or Guided Frontier decided against the certificate. If either had been right, our program would have been wrong. We ran Frontier again on these four with wider and wider pruning, up to $10^6$ states. On all four its decision changed to the certified one, and
+its class weights stayed inside our proven enclosures. This step was not in the plan, which said only that such shots would be examined one by one.
+
+\section{The chip against its model}\label{sec:chip}
+
+\subsection{Failures of the best decisions, against proven limits}\label{sec:excess}
+
+\paragraph{First sample.} At distance~5 the reference decisions, including the guesses on the \OpenFive\ open shots, fail on \RefFailFive\ of \ShotsFive\ shots. The estimate from the kept sums is \ExpFive, but the certificates of Section~\ref{sec:data} only prove a value between \ExpLowFive\ and \ExpHighFive, because work on a shot stops once its decision is proven. This is too wide for a conclusion. We therefore ran the program again on all \ShotsFive\ shots with a fixed large effort and
+no early stop, and on the \TightAgain\ shots that were still loose with more; \TightHours\ core hours in all. Plan, statistic and reading were written down before this run, but the counts \RefFailFive\ and \ExpFive\ were known, so on these shots the test only makes rigorous what had already been seen.
+
+\paragraph{Second sample.} After a first draft of this paper we repeated the test on \FreshShots\ other shots, 2,000 from each experiment, drawn at random from those outside the data set (\FreshHours\ core hours). The plan was again fixed first, with one main test and the level 0.001. No certificate had been computed for these shots, and their failures had not been counted separately. They are not untouched in every sense: the exploratory work of Section~\ref{sec:larger} had counted failures of other decoders on all 400,000 shots of these experiments, so an excess was to be expected.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4.5pt}\begin{tabular}{@{}lcrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{first sample, 1,000 shots per row} & \multicolumn{4}{c}{second sample, 2,000 shots per row}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+patch & basis & \multicolumn{2}{c}{expected, limits} & observed & $p\le$ & \multicolumn{2}{c}{expected, limits} & observed & $p\le$\\
+\midrule
+\tabinput{tab_chip}
+\bottomrule
+\end{tabular}
+\caption{Failures of the best decisions at distance~5: proven limits on the number expected under the published model, given the detection events, and the number observed. $p$ bounds the probability of at least the observed number (Proposition~\ref{prop:test}). The tests planned beforehand are the two in the last row; the others are descriptive.}\label{tab:chip}
+\end{table}
+
+\paragraph{Result} (Table~\ref{tab:chip}). On the first sample \RefFailFive\ failures stand against at most \TightHigh\ expected, $p\le\TightP$. With the limits proven in Lean (Section~\ref{sec:trust}) it is at most \RiskHigh, and $p\le\RiskP$. On the second sample there are \FreshFail\ against at most \FreshHigh, $p\le\FreshP$. \emph{The planned confirmation therefore failed}: the count is again above the limit, by \FreshOver\,\% instead of \TightOver\,\%, but by no more than chance can explain. In the first sample all \TightAbove\ of the 8 experiments lie above their limits, in the second \FreshAbove. The two samples alone do not settle the question.
+
+\paragraph{Do the samples agree?} The failure rates, 3.13\,\% and 2.69\,\%, differ by 1.9 standard errors (exact test within experiments: $p=0.06$), and the pattern over the experiments is not different ($\chi^2$ with permutations: $p=0.72$). We noticed the excess on the first sample, so it probably overstates it. The second sample was too small: its test needed \FreshCrit\ failures, and at the rate found below it reached this with a probability of only about one half. We do not quote a $p$-value for the two samples together.
+
+\paragraph{All shots of the published exact count.} Cao et al.~\cite{cao2026} report 5,797 failures of exact decoding with the same published rates on the 200,000 odd-numbered shots of the same eight experiments. We computed our proven limits for exactly these shots (\OddHours\ core hours), so that no shot is selected and no sampling error lies between the two numbers. The plan was written before the run, with the level 0.001, but this is not a blind test: the count was known, and we expected the outcome. \OddOpen\ of the \OddShots\ decisions stay open at the fixed effort.
+Our decisions fail \OddFail\ times, against 5,797 for exact decoding. Two independent computations of the best decisions, by different methods and different authors, thus agree in the count of failures up to one shot, which the open near ties can explain. Under the published model at most \OddHigh\ failures are expected (at least \OddLow), hence $p\le\OddP$. The excess over the proven limit is \OddOver\,\%, or \OddZ\ standard deviations. All \OddAbove\ (of 8) experiments lie above their limits. These limits come from the C++ program; the Lean program was run on the first sample only. Without the shots of the data set, on which the excess was first seen, there are \OddNoFail\ failures against at most \OddNoHigh\ ($p\le\OddNoP$).
+
+\paragraph{Where the excess lies.} Table~\ref{tab:odd} splits the same shots by the risk that the model assigns to the decision. The excess is largest, as a ratio, where the model calls the decision safe.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{expected failures} & & observed /\\
+predicted risk & shots & estimate & proven, at most & observed & estimate\\
+\midrule
+\tabinput{tab_odd}
+\bottomrule
+\end{tabular}
+\caption{The \OddShots\ odd-numbered shots, split by the risk of the best decision under the published model (value from the kept sums). The estimate of the expected failures comes from the kept sums alone; the limit is proven.}\label{tab:odd}
+\end{table}
+
+\paragraph{Independence.} The test treats the outcomes of different shots as independent given their detection events. On all 400,000 shots of these experiments, with the predicted probabilities of correlated matching, we compared the variance of the sum of (failure minus prediction) over blocks of neighbouring shots with the variance expected without dependence. The ratio is 1.00 for blocks of 2 and of 10 shots, 1.01 for 50, 1.07 for 250 and 1.11 for 1,000, all inside the range of random reorderings, and 1.72 for 5,000, outside it. So there is no sign of dependence between near shots, but a slow drift over thousands of shots. The two samples are spread over the whole run at random, which weakens the effect of such a drift but does not remove it. For the 200,000 shots we repeated the analysis with our own decisions and probabilities. The ratios for blocks of up to 5,000 neighbouring shots lie between 1.08 and 1.20, where random orders give 1.08 on average; only for blocks of 500 is the ratio (1.20) slightly above the range of random orders (up to 1.17). As a rough correction, with all standard errors enlarged by the square root of the largest ratio, the excess over the limit is \OddZDrift\ instead of \OddZ\ standard errors.
+
+Proposition~\ref{prop:test} does not cover dependent shots, and this correction is no proof. Independence belongs to the published model, which has one set of rates for all shots, so the small $p$-value does refute the model as published; but drift alone could be a part of the reason. We therefore added a test that does without independence of neighbouring shots. It was chosen after all results were known. By linearity the expected number of failures in a block of shots is at most the sum of their limits, however the shots depend on each other. We take the excess over this sum in each block and ask with a one-sided $t$-test whether its mean is positive; only different blocks have to be independent, and their excesses roughly normal. For blocks of 1,000, 5,000 and 10,000 consecutive shots $p$ is $\BlockPa$, $\BlockPb$ and $\BlockPc$. In the last case \BlockPos\ of \BlockN\ blocks lie above their limits, although most of them are too small to show an excess alone. With each half of an experiment as one block all 16 lie above. So drift over thousands of shots does not explain the excess; a disturbance that lasts for a whole run cannot be separated from wrong rates.
+
+\paragraph{What the rates were optimised for.} The \texttt{rl\_optimized} rates were chosen by reinforcement learning to lower the logical error rate of a decoder~\cite{sivak2024}, not to describe the distribution of the events. Some overconfidence may come from this aim and not from the structure of the model. That is one reason for the next subsection, where the rates are fitted to the detection events alone. The overconfidence persists there.
+
+\paragraph{Distance 7.} The reference failed \RefFailSeven\ times against an estimated \ExpSeven. Here the proven limits (\ExpLowSeven\ to \ExpHighSeven) are too wide, mainly because of the open shots. The excess at this distance remains an estimate, and nothing in the paper rests on it.
+
+\paragraph{What the test sees and what it does not.} The test asks whether the model is right about its own confidence on the detection events that occurred. It is silent if the device produces difficult events more often than the model says. That second effect is examined next, without proofs.
+
+\subsection{Larger samples, without proofs}\label{sec:larger}
+
+The results of this subsection come from ordinary floating-point runs on shots that had been used before, and are exploratory. The rates are fitted to detection events only, without logical outcomes, and always on the other half of the shots: even-numbered shots are decoded with rates from the odd-numbered ones and vice versa, so all shots are evaluated and none with rates fitted to itself. As many shots are drawn from the two fitted models.
+
+\paragraph{Fit of the rates.} The mechanisms are those of the published model. With $\theta_e=-\ln(1-2p_e)$, the mean of $(-1)^{\text{parity}}$ over a set $S$ of detectors is $\exp(-\sum\theta_e)$, where the sum runs over the mechanisms that flip an odd number of detectors in $S$. So minus the logarithm of each measured mean is linear in the $\theta_e$. We take all subsets of the detector sets of the mechanisms as $S$ and solve the weighted least-squares problem with $p_e\ge0$ and a quadratic penalty on deviations from the published rates, with a relative width of 1. Mechanisms that repeat from cycle to cycle share one rate, except in the first two and the last three cycles. The same fit is used for the rates of Section~\ref{sec:tool}. Cao et al.~\cite{cao2026} fit by likelihood and reach fewer failures (Section~\ref{sec:related}), so a part of the gaps below may be due to our fit and not to the class of models.
+
+\paragraph{Decoder.} ``Our near-optimal decoder'' below sums the classes by the recursion of Section~\ref{sec:method} with 1,000 states and without bounds, for the 15\,\% of the shots on which matching is least certain; the other shots keep the decision of correlated matching.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}crrrrcc@{}}
+\toprule
+$d$ & experiments & shots & chip \% & model \% & ratio, 10 cycles & ratio per cycle\\
+\midrule
+\tabinput{tab_distance}
+\bottomrule
+\end{tabular}
+\caption{Failure rate of correlated matching on shots of the chip and on shots drawn from the fitted model, ten cycles. Ratio of the accumulated logical error $-\ln(1-2f)$ with 95\,\% interval (binomial errors of both counts, carried over to the logarithm of the ratio). Last column: ratio of the slopes from 10 to 110 cycles ($d=7$: 10 to 30).}\label{tab:distance}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.8\linewidth,height=5.8cm,xmin=-.5,xmax=6.5,ymin=0,ymax=5.6,ytick={0,1,...,5},ylabel={counted / predicted failures},xlabel={failure probability that the model assigns to the decision},axis lines=left,
+ axis line style={draw=inktwo!60},tick style={draw=none},ymajorgrids,xmajorgrids=false,grid style={grid},tick label style={font=\footnotesize,color=inktwo},label style={font=\small,color=inktwo},
+ xtick={0,...,6},xticklabels={{$<$0.001},{0.001--0.01},{0.01--0.05},{0.05--0.1},{0.1--0.2},{0.2--0.3},{0.3--0.5}},
+ legend style={draw=none,fill=white,font=\small,at={(.98,.95)},anchor=north east},legend cell align=left]
+\addplot[inktwo,line width=.6pt,forget plot] coordinates {(-.5,1) (6.5,1)};
+\addplot[only marks,mark=*,mark size=2.4pt,sone,error bars/.cd,y dir=both,y explicit] table[x expr=\thisrow{i}-.08,y=chip,y error=chiperr]{fig_calibration.dat};
+\addlegendentry{chip, 400,000 shots}
+\addplot[only marks,mark=square*,mark size=2.2pt,stwo,error bars/.cd,y dir=both,y explicit] table[x expr=\thisrow{i}+.08,y=model,y error=modelerr]{fig_calibration.dat};
+\addlegendentry{shots drawn from the model}
+\end{axis}
+\end{tikzpicture}
+\caption{Distance~5, ten cycles, fitted rates. Where the model calls a decision doubtful, it is right about the risk. Where it calls a decision safe, the chip fails two to four times as often as predicted. Bars: 95\,\%, from the Poisson error of the count. Decisions are those of the near-optimal decoder described in the text. The predicted probability is the share of the other class in the approximate class sums with 1,000 states, computed for all of the 15\,\% uncertain shots and for a random fifth of the others, which are weighted by five. A decision taken from matching can contradict the class sums, and then its predicted failure probability is above 0.5. These 355 shots of the chip and 110 of the model (weighted numbers) are left out; they had 190 and 85 failures, where 244 and 85 were predicted.}\label{fig:calibration}
+\end{figure}
+
+\begin{itemize}
+\item \emph{The gap grows with the distance} (Table~\ref{tab:distance}), not with the number of cycles. The fitted model therefore promises too much from a larger code: per cycle, correlated matching improves from distance 5 to 7 by a factor of 1.70 on the chip and of 2.25 in the model. Distance~7 is a single patch.
+\item \emph{Two effects at distance~5.} On 400,000 shots this near-optimal decoder failed 11,357 times, against 5,635 times on as many shots drawn from the fitted model. About 39\,\% [36, 41] of the difference (95\,\% interval from a bootstrap over blocks of 500 neighbouring shots), or 35\,\% after correcting a small bias of the decoder's own probabilities, is misplaced confidence, the part that the test above can see; the rest is that the chip produces difficult detection patterns more often.
+\item \emph{The misplaced confidence sits on the shots that look safe} (Figure~\ref{fig:calibration}). At the other end the sign is reversed: on the few shots where the model puts more than one half on the other class, the chip fails less often than predicted (190 against 244), while shots drawn from the model fail as predicted. On the chip, then, the predicted probabilities are too extreme at both ends.
+\item \emph{A part of the cause.} Correlated patterns of two to four detectors that the model does not contain reproduce 31\,\% of the difference in failures of correlated matching at distance~5. Candidates were the combinations of two published mechanisms that share a detector and leave two to four detectors within two neighbouring cycles. One entered the model if the measured correlation of its detectors, after inclusion and exclusion over the subsets, exceeded the fitted one by more than 4 standard errors and $2\cdot10^{-5}$ in $\theta$; these thresholds were fixed beforehand. Then all rates were fitted again and new shots drawn. On shots drawn from the fitted model, where nothing is missing, the same search reproduced nothing ($-2\pm128$ failures; with the patterns found on the chip it is $1{,}903\pm135$ of 6,220). A lower threshold of 3 standard errors, tried afterwards, gives 45\,\%. Missing patterns of this kind have been found on these data before and used to improve matching~\cite{schwartzman2026}. In our near-optimal decoder they gave no significant gain (11,284 against 11,357 failures). The larger part of the cause is open.
+\end{itemize}
+\section{The tool and the data set}\label{sec:tool}
+
+\paragraph{\texttt{qecref}.} The program is an installable Python package with a C++ core, tested on Linux, Windows and macOS. It reads detector error models and detection events in the formats of Stim~\cite{gidney2021stim}.
+\begin{center}\small
+\begin{tabular}{@{}l@{}}
+\texttt{qecref certify model.dem events.b8 -o certificates.csv}\\
+\texttt{qecref compare certificates.csv mine=predictions.b8 -{}-actual obs\_flips.b8}
+\end{tabular}
+\end{center}
+The first command certifies the decisions; the second compares the predictions of any decoder with them and prints the quantities of Table~\ref{tab:decoders} with proven limits. Models may contain any mechanisms, but at most 127 detectors may be open at the same time, which should suffice for surface codes with circuit noise up to about distance~9 (extrapolated from the 32 and 59 of distances 5 and 7). Several observables are treated one at a time.
+
+\paragraph{Data set.} The certificates of all 10,000 shots, the detection events, the true outcomes and the predictions of six decoder settings are included, so a decoder can be tested without computing any certificate. A certificate file has one line per shot: number, status (\texttt{certified} or \texttt{open}), decision, limits on the probability of class~1 (\texttt{p1\_low}, \texttt{p1\_high}), kept sums $K_0,K_1$ (\texttt{mass\_0}, \texttt{mass\_1}), charges $C_0,C_1$ (\texttt{charge\_0}, \texttt{charge\_1}), the last stage used and the seconds. Its header names the version of the program and the SHA-256 of the error model. The shot numbers of the original files are listed next to it. The decisions of the other five settings of Table~\ref{tab:decoders} and the tighter enclosures of Section~\ref{sec:chip} are in the same repository.
+
+\paragraph{A fast decoder.} The package also contains a decoder without proofs. Two sweeps of belief propagation select the plausible mechanisms of a shot, about 8\,\% of them; a frontier recursion with 100 (\emph{main}) or 200 (\emph{accurate}) states sums the classes over these; where nearly all probability passes through one state, the shot is cut, and only uncertain pieces are run again. Table~\ref{tab:fast} compares it with others.
+With equal rates it is slightly less accurate than Guided Frontier at distance~7 and not distinguishable from it at distance~5 (setting \emph{accurate}). The speed depends on the budget of Guided Frontier. With its default ($K=8{,}192$) it took 8,765 and 2,164 microseconds per cycle at distances 7 and 5. In an exploratory comparison on 50-cycle shots we lowered the budget until its accuracy could no longer be told apart from ours ($K=256$, deltas 8 and 22, block size 1; ratio to \emph{accurate} 1.020 [0.984, 1.058] on 10,000 shots at distance~7 and 1.006 [0.996, 1.016] on 24,000 at distance~5). It then took 1,957 and 767 microseconds, ours 186 and 79 (\emph{accurate}) or 86 and 38 (\emph{main}) on shots of the same experiments, one core each: about ten and twenty times less. This compares two programs, one in C++ and one in Python with compiled parts, not only two algorithms. It is not a real-time decoder, which would need about one microsecond per cycle. Neural decoders reach that~\cite{senior2025}.
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.5}\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{$d=5$} & \multicolumn{2}{c}{$d=7$}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+compared with & cycles & accurate & main & accurate & main\\
+\midrule
+Tesseract, short beam & 50, 90 & \shortstack{0.922\\ {\scriptsize [0.910, 0.934]}} & \shortstack{0.929\\ {\scriptsize [0.917, 0.942]}} & \shortstack{0.899\\ {\scriptsize [0.880, 0.919]}} & \shortstack{0.933\\ {\scriptsize [0.912, 0.955]}}\\
+Guided Frontier, whole model & 50, 90 & \shortstack{1.002\\ {\scriptsize [0.997, 1.007]}} & \shortstack{1.010\\ {\scriptsize [1.003, 1.016]}} & \shortstack{1.019\\ {\scriptsize [1.006, 1.032]}} & \shortstack{1.058\\ {\scriptsize [1.041, 1.076]}}\\
+\midrule
+Libra (its published decisions)$^*$ & 70 & \shortstack{0.927\\ {\scriptsize [0.914, 0.941]}} & \shortstack{0.932\\ {\scriptsize [0.919, 0.946]}} & \shortstack{0.851\\ {\scriptsize [0.829, 0.874]}} & \shortstack{0.887\\ {\scriptsize [0.863, 0.912]}}\\
+\midrule
+\emph{time of ours}, microseconds per cycle & 50 & 79 & 34 & 189 & 122\\
+\bottomrule
+\end{tabular}
+\caption{Fast decoder: ratio of the accumulated logical error $-\ln(1-2f)$ to that of other decoders on the same hardware shots, with paired 95\,\% intervals (bootstrap over the shots of each experiment, 10,000 draws); below 1 ours is better. $-\ln(1-2f)$ is computed for each experiment (patch, basis, number of cycles) by itself and then added up; the ratio is that of the two sums. All four distance-5 patches and the distance-7 patch, both bases; shots at $d=5$ and $d=7$: 80,000 and 40,000 with 50 cycles, 32,000 and 16,000 with 90, 80,000 and 40,000 with 70. Rates were fitted as in Section~\ref{sec:larger} to the detection events of separate 13-cycle experiments and carried over to other lengths by mechanism (one rate for all middle cycles, own rates in the first two and last three), for all decoders except Libra. Times are means over 1,500 ($d=5$) and 1,000 shots of one experiment, one core. $^*$Libra used the published \texttt{rl\_optimized} rates, so this row is not a comparison at equal rates and mixes the effects of rates and decoder. The 70-cycle shots had not been used before; an earlier version had been evaluated on those with 50 and 90.}\label{tab:fast}
+\end{table}
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Bounding what a pruned sum misses.} The accounting is old. Poole~\cite{poole1996} bounds probabilities in Bayesian networks by the sum found so far plus the mass left on the search queue. In protein design, the $K^*$ algorithm~\cite{lilien2005} and its successors~\cite{georgiev2008} bound partition functions whose pruned conformations are charged. Viricel et al.~\cite{viricel2016} add the upper bound of every pruned branch
+to a running total, which is our charge, and Lou et al.~\cite{lou2017} combine path weights with mini-bucket bounds~\cite{dechter2003}, of which our backward relaxation is a relative. What we add is specific: states with equal open syndromes are merged and never revisited, the bound tracks parities for part of their open time, two classes are compared, and the result is tight enough for hardware shots at distance~7.
+
+\paragraph{Certified decoding.} Krishnamoorthy et al.~\cite{krishnamoorthy2026} state the decision rule we use: if the lower bound of one class exceeds the upper bounds of the others, the decision is provably the most likely one. Their deterministic certificates, from mini-bucket bounds, were obtained for code-capacity noise on a 72-qubit bivariate bicycle code (38 of 40 syndromes); those for circuit-level noise and for hardware data come from a bootstrap test on samples and hold with a stated confidence. Table~\ref{tab:related} sets the works side by side.
+The work closest to ours in purpose is that of Banfi et al.~\cite{banfi2026}, who benchmark decoders with certified verdicts for each shot. They treat bivariate bicycle codes in simulation, and their reference is the most likely single fault, which, as they point out, does not guarantee the lowest logical error rate. The difference is visible in our Table~\ref{tab:decoders}: Tesseract, which has that aim, departs from the most likely class on \NotTesseractFive\ shots. Our first two papers~\cite{zambakqeccert,zambakregions}
+and the certificates of Philbrick~\cite{philbrick2026} also concern the most likely single fault.
+Certificates of other kinds bound the risk of post-selection~\cite{scavino2026} or the correction of all faults of low weight~\cite{rahman2026}. The early-stage project \texttt{qec-certify}~\cite{zhu2026} combines exact maximum-likelihood references for small codes with analytic lower bounds on logical error rates; its documentation lists hardware data as a next step.
+
+\begin{table}[t]
+\centering\small
+\footnotesize\setlength{\tabcolsep}{2.7pt}\begin{tabular}{@{}llllll@{}}
+\toprule
+ & reference is the & codes & noise or data & proof per shot & machine-checked\\
+\midrule
+Krishnamoorthy et al.~\cite{krishnamoorthy2026} & likeliest class & BB & code capacity & deterministic & no\\
+ & likeliest class & BB, surface & circuit, hardware & statistical & no\\
+Banfi et al.~\cite{banfi2026} & likeliest fault & BB & circuit & deterministic & no\\
+Our first paper~\cite{zambakqeccert} & likeliest fault & surface, others & hardware & deterministic & each certificate\\
+Cao et al.~\cite{cao2026} & likeliest class & surface, $d\le5$ & hardware & exact sum & no\\
+This work & likeliest class & surface, $d\le7$ & hardware & deterministic & class sums, in part$^\dagger$\\
+\bottomrule
+\end{tabular}
+\caption{Works that say, shot by shot, what the best decision is, as far as their texts state it. ``BB'': bivariate bicycle codes. $^\dagger$By the proven Lean program: \LeanFive\ of the \CertFive\ certified distance-5 decisions of the data set, and \LeanSeven\ of \LeanTriedSeven\ tried at distance~7. All other decisions and limits rest on the tested C++ program. The hardware data of~\cite{krishnamoorthy2026} are a distance-3 surface code and a one-round bivariate bicycle experiment on IBM processors.}\label{tab:related}
+\end{table}
+
+\paragraph{Exact and near-optimal class sums.} Cao et al.~\cite{cao2026} decode the distance-5 data of the same chip exactly and learn rates from the detection events. On the 200,000 odd-numbered shots with ten cycles they report 5,797 errors for exact decoding with the published rates used here, and 5,567 with rates learned from the even-numbered shots. On the same shots Google's Libra, with the published rates, makes 6,109. The near-optimal decoder of Section~\ref{sec:larger}, which has no bounds, makes 5,841 with the published rates, 0.8\,\% more than exact decoding, and 5,713 with our rates fitted to the even-numbered shots, 2.6\,\% more than Cao et al. with theirs. Where exact contraction is affordable it is an equally good reference; we use a contraction of our own to check the certificates (Section~\ref{sec:trust}). Cheng and Pan~\cite{cheng2026} compute exact likelihoods beyond the reach of treewidth
+methods and use them, among other things, to measure optimality gaps of decoders. The pruned recursion is that of Leverrier and Urbanke~\cite{leverrier2026}, improved by Leverrier~\cite{leverrier2026guided}; neither bounds the discarded mass.
+
+\paragraph{Decoders and priors on this chip.} Benchmarks on the same data compare failure rates~\cite{manor2026,chen2026}. That adapted or refitted priors lower them is known~\cite{sivak2024,cao2026,schwartzman2026}. Dong~\cite{dong2026} asks what a fitted prior is worth to a matching decoder. That work computes, for small models, the exact risk of matching and its gap to maximum-likelihood decoding, and bounds from above what any prior of a family with one scale per class of mechanisms can achieve; by the author's account these bounds are validated numerically, without an enclosure of the rounding. The work also compares fitted priors on the data used here. The quantities are average risks of one kind of decoder, not decisions on single shots. The paper itself was not public when we searched; what we say rests on the documentation and a result table of its repository, and may need correction.
+
+Searches in December 2026 found no other work that certifies most-likely-class decisions for individual circuit-level shots at distance~7 on hardware data. This is a statement about our searches, not about the literature.
+
+\section{Limitations}\label{sec:limits}
+
+\begin{itemize}
+\item \emph{Relative to a model.} Certificates say nothing about whether the model describes the device. Section~\ref{sec:chip} shows that the published one does not, exactly. With other rates, other decisions may be best. Appendix~\ref{app:ceiling} gives a first bound on how much this can matter.
+\item \emph{Method proven, program tested.} The fast program is not verified. The proven program of Section~\ref{sec:trust} confirmed all \LeanFive\ certified distance-5 decisions of the data set and the limits on the risk for all \RiskShots\ of its distance-5 shots. At distance~7 it was run on \LeanTriedSeven\ of the \CertSeven\ certified shots and confirmed \LeanSeven; the other \LeanRestSeven\ certified decisions, among them the one that ran out of memory, rest on the C++ program alone. So do the limits for the \FreshShots\ and the \OddShots\ other shots of Section~\ref{sec:excess}. Reading the files, the Lean compiler and its runtime are trusted in either case.
+\item \emph{Scope of the data.} One processor, one published model, ten cycles, one distance-7 patch, and 1,000 shots per experiment. The test of the model at distance~5 uses 25,000 shots per experiment.
+\item \emph{Open shots.} At distance~7 the \OpenSeven\ open shots contain more than a third of the failures of the reference.
+\item \emph{Cost.} The effort grows quickly with distance, length and noise. This is a tool for testing, not for decoding in real time.
+\item \emph{Review.} Definitions, proofs, programs and text were produced with the help of an AI system and have had no independent human audit. We do not claim a line-by-line check by a person, the author included, of the parts that Lean does not cover: whether the Lean definitions say what equation~(1) says, the code that reads the files, and the rounding and the shortcuts of the C++ program. Lean checks that the theorems follow from the definitions, not that these say what the text says.
+\end{itemize}
+
+\section{Conclusion}
+
+A pruned class sum with a bound on what was pruned turns a good guess into a reference. On hardware data it certifies nearly all decisions at distance~5 and \CertPctSeven\,\% at distance~7. At distance~5 this gives separate answers to two questions about a decoder: how far is it from the best decision for its model, and how good is that model? At distance~7 neither is answered yet. The open shots are the hard ones, and because of them the strong decoders cannot be ranked there and the limits are too wide to test the model. For the shots examined here, the strongest open decoder has almost nothing left to gain at distance~5
+for the published model, while the model itself promises fewer failures than even the best decisions make. Further progress on these data has to come mainly from better error models.
+
+Open are the hard shots at distance~7, a bound that does not loosen with the length of the experiment, a proven program as fast as the tested one, and the larger part of the cause of the gap between chip and model.
+
+\section*{Data and code availability}
+
+The tool, the certified data set, the Lean proofs, the proven program, the raw results and the scripts for every generated table and figure are at \RepoURL{} (tag \texttt{v0.6.0}). The code is under the Apache License~2.0, this text and the data set under CC~BY~4.0. The hardware data are by Google Quantum AI~\cite{google2024}, published under CC~BY~4.0; the data set contains a selection of them. Google was not involved in this work. Frontier and Guided Frontier were used for comparison only, and their code is not redistributed.
+
+\section*{Acknowledgements and disclosure of AI assistance}
+
+This work was carried out by the author together with Claude, an AI system made by Anthropic, used through Claude Code (model Claude Opus 5.6). The author chose the theme, decided on scope, direction and form, among them the decision to present the method as a reference tool for testing decoders, and directed the work. Claude found and wrote the method, the Lean definitions and proofs, the programs and the tests, ran the experiments, searched the literature, and drafted this text. The author also consulted another AI assistant, Kimi 3.1 Pro: its literature reviews pointed to some of the sources cited here, and the certificate of Appendix~\ref{app:ceiling} comes from one of its reports. What was taken from these reports was checked by Claude. Reviews of two earlier drafts, also written by Kimi 3.1 Pro and passed on by the author, led to the proven program, the exact contraction, the second sample, the test on 200,000 shots and many corrections. Review by AI systems is not an independent human audit, and none has been carried out so far. No AI system is listed as an author; responsibility for the content lies with the author.
+
+\appendix
+\section{How much could better rates gain?}\label{app:ceiling}
+
+The certificates fix the rates. Suppose that the structure of the model is right but the true odds are only known to lie between $r_e/\kappa$ and $\kappa r_e$, each independently. How much could a decoder gain that knows them? For events $s$ let $a$ be the best decision at the published rates, $b$ the other class, and
+$T(s)=\max Z_b(s)/Z_a(s)$ over the box. At any rates in the box, replacing $a$ by the best decision lowers the failure probability on $s$ by at most
+\begin{equation}\label{eq:ceiling}
+\bigl(P(b\mid s)-P(a\mid s)\bigr)_+\ \le\ \frac{(T(s)-1)_+}{T(s)+1},
+\end{equation}
+since the left side is $(z-1)_+/(z+1)$ for the ratio $z=Z_b/Z_a\le T(s)$, and this grows with $z$. If the device follows some member of the box, the mean of the right side over its shots is an unbiased estimate of an upper bound on the gain.
+
+\emph{Status.} The statements of this appendix are proven on paper only. They are not machine-checked, and the program behind Table~\ref{tab:ceiling} has been tested less than the main one. No other section depends on this appendix.
+
+\paragraph{The signed recursion.} Fix $t\ge0$. We bound $Z_b-tZ_a$ from above over the whole box by one \emph{forward} pass. A state $x$ holds the open parities and the logical value that is still missing to end in the class in question. Let $M_i^c(x)$ be the weight of the partial faults among the first $i$ mechanisms that lead to $x$ when class $c$ is the goal, and $V_i(x)=M_i^b(x)-tM_i^a(x)$. The pass starts with value $1$ on the state of class $b$ and $-t$ on that of class $a$. For fixed odds $V_i(x)=V_{i-1}(x)+r_iV_{i-1}(x+f_i)$, and a test removes the states that fail it. The program computes instead
+\begin{equation}\label{eq:signed}
+U_i(x)=U_{i-1}(x)+\rho\,U_{i-1}(x+f_i),\qquad \rho=\begin{cases}\kappa r_i&\text{if }U_{i-1}(x+f_i)>0,\\ r_i/\kappa&\text{otherwise.}\end{cases}
+\end{equation}
+\emph{Invariant.} For every choice of odds in the box, with $h_i(x)\ge0$ the weight of all completions of $x$ at these odds,
+\begin{equation}\label{eq:inv}
+Z_b-tZ_a\ \le\ \sum_x U_i(x)\,h_i(x)+E_i ,
+\end{equation}
+where $E_i$ is the sum of the charges so far. At the start this is an equality. A mechanism keeps it, because $\rho\,U\ge r\,U$ for all $r$ in the box, whatever the sign of $U$, and $h_i\ge0$. Tests and the merging of equal states are exact. A state that is discarded with $U_i(x)>0$ is charged $U_i(x)\,g_i(x)$, where $g_i\ge h_i$ is the backward table of Section~\ref{sec:method} computed at the \emph{highest} odds of the box, which bounds $h_i$ for all odds in it. A state with $U_i(x)\le0$ is discarded without a charge, since this can only raise the right side. Hence the relaxations are never applied to signed quantities: the tables are non-negative and exactly those of the main program, and the sign that selects $\rho$ is that of the computed $U$, for which~\eqref{eq:inv} is proved directly. The same mechanism may get different odds in different states; this is why the result is only an upper bound.
+
+At the end let $V$ be the value of the accepted state plus all charges. With $0<L\le Z_a\le L'$ over the box, from the main program at the lowest and the highest odds,
+\[ T(s)\ \le\ t+V/L\quad\text{if }V\ge0,\qquad T(s)\ \le\ t+V/L'\quad\text{if }V<0 . \]
+Any $t$ gives a valid bound. We use three values, the first guessed from the plain bound below and each further one the quotient of the two parts of $V$ in the previous pass, process the mechanisms forwards and backwards in time, keep 10,000 states, and take the smallest of these six bounds and of the plain bound $\max Z_b/\min Z_a$. All operations are rounded upwards, which is the safe direction for $U$ of either sign; the lower odds $r_i/\kappa$ and $L$ are rounded downwards.
+
+\emph{Splitting.} For fixed values of the other odds, $Z_b/Z_a$ is a quotient of two linear functions of $r_e$ and thus monotone, so its maximum lies at an end of the interval. A split fixes one $r_e$ at its upper end in one part and at its lower end in the other; the maximum over the box is the larger of the two. We split the part with the largest bound, at the mechanism for which the states with positive and with negative value disagree most about the better end, up to eight parts. The largest bound of the parts counts.
+
+\emph{Tests.} On 109 random models with up to 11 mechanisms, each with many states and with only 4, the bound was compared with the exact maximum over all corners of the box: no violation in 218 runs. On the hardware shots no bound fell below the best corner found.
+
+The core of the recursion, the choice of the local bound by the sign and the search for the root, is known from credal networks~\cite{decooman2010}, and the extreme values of failure rates over boxes have been treated for fixed decoders in~\cite{molavi2026}. The closest question is that of Dong~\cite{dong2026}, who bounds the gain of a better prior for matching, on average over all syndromes of small models. Here the decoder may be any, every rate varies by itself, and the bound is computed on hardware shots.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+odds known up to a factor of & ceiling on the gain & 95\,\% upper limit\\
+\midrule
+1 (published rates exact) & 0.09 & 0.66\\
+1.05 & 0.64 & 1.4\\
+1.10 & 1.76 & 2.8\\
+1.10, box split into up to 8 parts & 1.52 & 2.5\\
+\midrule
+\emph{failures of the decoder on these shots} & 2.85 & \\
+\bottomrule
+\end{tabular}
+\caption{Ceiling on the reduction of the failure rate, in percentage points: mean of~\eqref{eq:ceiling} over 2,000 distance-5 shots (patch \texttt{q4,7}, 1,000 shots in each basis, ten cycles), and an upper limit from the empirical Bernstein inequality. With exact rates the ceiling is not zero because in this run, with less effort, four shots stayed open.}\label{tab:ceiling}
+\end{table}
+
+Table~\ref{tab:ceiling} shows the result. If the rates are right to 5\,\%, better rates can lower the failure rate of 2.85\,\% by at most 0.64 points on average over the sample. At 10\,\% the ceiling says little, and at distance~7 it says nothing yet. These are ceilings, not forecasts: the largest gain actually found at a corner of the 10\,\% box is 0.20 points. The box covers wrong rates of known mechanisms, not missing mechanisms, and Section~\ref{sec:chip} indicates that some are missing. The shots had been used before.
+
+\input{refs}
+\end{document}

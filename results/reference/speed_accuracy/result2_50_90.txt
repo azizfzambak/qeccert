@@ -1,0 +1,24 @@
+== accurate, 50+90 cycles, vs Tesseract, same rates
+d7 50 cycles, 40000 shots: failures ours 2674 (6.685 %), reference 2964 (7.410 %)
+d7 90 cycles, 16000 shots: failures ours 2031 (12.694 %), reference 2220 (13.875 %)
+d7 RATIO ours / other model: 0.899 [0.880, 0.919]
+== accurate, 50+90, vs wide
+d7 RATIO ours / other model: 0.964 [0.946, 0.982]
+== main, 50+90 cycles, vs Tesseract, same rates
+d7 50 cycles, 40000 shots: failures ours 2748 (6.870 %), reference 2964 (7.410 %)
+d7 90 cycles, 16000 shots: failures ours 2104 (13.150 %), reference 2220 (13.875 %)
+d7 RATIO ours / other model: 0.933 [0.912, 0.955]
+== main, 50+90, vs wide
+d7 RATIO ours / other model: 1.000 [0.980, 1.020]
+== accurate, 50+90 cycles, vs Tesseract, same rates
+d5 50 cycles, 80000 shots: failures ours 10361 (12.951 %), reference 11055 (13.819 %)
+d5 90 cycles, 32000 shots: failures ours 7968 (24.900 %), reference 8413 (26.291 %)
+d5 RATIO ours / other model: 0.922 [0.910, 0.934]
+== accurate, 50+90, vs wide
+d5 RATIO ours / other model: 0.987 [0.978, 0.996]
+== main, 50+90 cycles, vs Tesseract, same rates
+d5 50 cycles, 80000 shots: failures ours 10422 (13.027 %), reference 11055 (13.819 %)
+d5 90 cycles, 32000 shots: failures ours 8011 (25.034 %), reference 8413 (26.291 %)
+d5 RATIO ours / other model: 0.929 [0.917, 0.942]
+== main, 50+90, vs wide
+d5 RATIO ours / other model: 0.994 [0.985, 1.004]

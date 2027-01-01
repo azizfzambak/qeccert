@@ -1,0 +1,3 @@
+rates 0.03125 0.026875 z 1.9256170986922363
+pattern over the experiments: chi^2 5.38 p 0.71784
+total, shots permuted within each experiment: p 0.058385

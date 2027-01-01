@@ -1,0 +1,8 @@
+== accurate, 50+90 cycles, vs Guided Frontier (whole, same rates)
+d5 50 cycles, 80000 shots: failures ours 10361 (12.951 %), reference 10337 (12.921 %)
+d5 90 cycles, 32000 shots: failures ours 7968 (24.900 %), reference 7952 (24.850 %)
+d5 RATIO ours / other model: 1.002 [0.997, 1.007]
+== main, 50+90 cycles, vs Guided Frontier (whole, same rates)
+d5 50 cycles, 80000 shots: failures ours 10422 (13.027 %), reference 10337 (12.921 %)
+d5 90 cycles, 32000 shots: failures ours 8011 (25.034 %), reference 7952 (24.850 %)
+d5 RATIO ours / other model: 1.010 [1.003, 1.016]

@@ -1,0 +1,42 @@
+
+| d=5, 8,000 shots | proven not optimal | proven optimal | open: differs from the guess | avoidable failures, estimate (proven) | failures, certified | failures, open | flagged | ms per shot |
+|---|---|---|---|---|---|---|---|---|
+| frontier | 4 | 7993 | 1 of 3 | 0.1 (0.0 to 0.1) | 251 | 2 | 0 | 43 |
+| guided_css | 82 | 7915 | 3 of 3 | 26.4 (14.5 to 31.0) | 257 | 2 | 0 | 1 |
+| guided_whole | 2 | 7995 | 1 of 3 | 0.0 (0.0 to 0.1) | 249 | 2 | 0 | 17 |
+| tesseract_long | 58 | 7939 | 3 of 3 | 8.5 (5.2 to 11.2) | 277 | 2 | 0 | 49 |
+| tesseract_short | 58 | 7939 | 3 of 3 | 8.5 (5.2 to 11.2) | 277 | 2 | 0 | 26 |
+| google_correlated_matching | 126 | 7871 | 3 of 3 | 56.2 (32.5 to 62.4) | 301 | 2 |  |  |
+| google_harmony | 68 | 7929 | 2 of 3 | 17.6 (10.2 to 21.4) | 287 | 3 |  |  |
+| google_libra | 58 | 7939 | 2 of 3 | 11.8 (7.1 to 14.4) | 267 | 3 |  |  |
+| pymatching | 320 | 7677 | 3 of 3 | 205.2 (141.8 to 217.0) | 427 | 2 |  |  |
+| qecref_accurate | 6 | 7991 | 1 of 3 | 0.1 (0.1 to 0.2) | 251 | 2 |  |  |
+| qecref_main | 11 | 7986 | 1 of 3 | 0.5 (0.3 to 0.7) | 254 | 2 |  |  |
+| reference | 0 | 7997 | 0 of 3 | 0 | 249 | 1 | | |
+both tesseract_short and guided_whole proven not optimal: 2
+both tesseract_short and google_libra proven not optimal: 31
+both guided_whole and google_libra proven not optimal: 1
+CHECK guided_whole ('d5_at_q4_7_X_r10', 2): reference 1, its class has probability at least 0.500301; stage 4; frontier 0, guided_css 1, tesseract_long 0, tesseract_short 0, google_correlated_matching 1, google_harmony 1, google_libra 1, pymatching 1, qecref_accurate 0, qecref_main 0
+CHECK guided_whole ('d5_at_q6_9_Z_r10', 667): reference 1, its class has probability at least 0.502931; stage 4; frontier 0, guided_css 1, tesseract_long 0, tesseract_short 0, google_correlated_matching 0, google_harmony 0, google_libra 0, pymatching 1, qecref_accurate 0, qecref_main 0
+CHECK frontier ('d5_at_q4_7_X_r10', 2): reference 1, its class has probability at least 0.500301; stage 4; guided_css 1, guided_whole 0, tesseract_long 0, tesseract_short 0, google_correlated_matching 1, google_harmony 1, google_libra 1, pymatching 1, qecref_accurate 0, qecref_main 0
+CHECK frontier ('d5_at_q6_9_Z_r10', 667): reference 1, its class has probability at least 0.502931; stage 4; guided_css 1, guided_whole 0, tesseract_long 0, tesseract_short 0, google_correlated_matching 0, google_harmony 0, google_libra 0, pymatching 1, qecref_accurate 0, qecref_main 0
+CHECK frontier ('d5_at_q6_9_Z_r10', 962): reference 1, its class has probability at least 0.501718; stage 3; guided_css 1, guided_whole 1, tesseract_long 0, tesseract_short 0, google_correlated_matching 0, google_harmony 0, google_libra 1, pymatching 1, qecref_accurate 0, qecref_main 0
+CHECK frontier ('d5_at_q8_7_Z_r10', 776): reference 0, its class has probability at least 0.512362; stage 6; guided_css 1, guided_whole 0, tesseract_long 1, tesseract_short 1, google_correlated_matching 1, google_harmony 0, google_libra 1, pymatching 0, qecref_accurate 0, qecref_main 1
+
+| d=7, 2,000 shots | proven not optimal | proven optimal | open: differs from the guess | avoidable failures, estimate (proven) | failures, certified | failures, open | flagged | ms per shot |
+|---|---|---|---|---|---|---|---|---|
+| frontier | 0 | 1935 | 2 of 65 | 0.1 (0.0 to 34.2) | 21 | 10 | 0 | 216 |
+| guided_css | 3 | 1932 | 5 of 65 | 2.9 (0.5 to 35.8) | 22 | 13 | 0 | 4 |
+| guided_whole | 0 | 1935 | 1 of 65 | 0.0 (0.0 to 34.2) | 21 | 11 | 0 | 87 |
+| tesseract_long | 3 | 1932 | 4 of 65 | 1.8 (0.4 to 35.8) | 22 | 12 | 0 | 384 |
+| tesseract_short | 3 | 1932 | 4 of 65 | 1.8 (0.4 to 35.8) | 22 | 12 | 0 | 119 |
+| google_correlated_matching | 6 | 1929 | 9 of 65 | 8.3 (1.3 to 39.7) | 23 | 13 |  |  |
+| google_harmony | 6 | 1929 | 6 of 65 | 4.2 (0.9 to 38.3) | 23 | 10 |  |  |
+| google_libra | 0 | 1935 | 6 of 65 | 1.9 (0.0 to 35.0) | 21 | 8 |  |  |
+| pymatching | 39 | 1896 | 12 of 65 | 37.2 (12.0 to 67.7) | 40 | 14 |  |  |
+| qecref_accurate | 0 | 1935 | 2 of 65 | 0.1 (0.0 to 34.2) | 21 | 10 |  |  |
+| qecref_main | 0 | 1935 | 2 of 65 | 0.1 (0.0 to 34.2) | 21 | 10 |  |  |
+| reference | 0 | 1935 | 0 of 65 | 0 | 21 | 12 | | |
+both tesseract_short and guided_whole proven not optimal: 0
+both tesseract_short and google_libra proven not optimal: 0
+both guided_whole and google_libra proven not optimal: 0

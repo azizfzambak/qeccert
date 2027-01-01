@@ -1,0 +1,53 @@
+EXPLORATORY: used 50-cycle shots, no plan written before. Timings in this first part were taken with 4 processes in parallel; use the second part for speed.
+d7 10000 shots; failures {'default': 666, 'accurate': 685, 'main': 694}
+K,deltas=256,8,22: failures 696, no result 0, 2748 us/round; ratio to default 1.049 [1.019, 1.082], accurate 1.017 [0.984, 1.051], main 1.003 [0.967, 1.042]
+K,deltas=100,6,22: failures 780, no result 0, 2539 us/round; ratio to default 1.188 [1.131, 1.248], accurate 1.152 [1.099, 1.209], main 1.136 [1.082, 1.193]
+K,deltas=100,4,8: failures 1238, no result 0, 2145 us/round; ratio to default 1.988 [1.849, 2.138], accurate 1.928 [1.798, 2.075], main 1.901 [1.777, 2.044]
+d5 24000 shots; failures {'default': 3054, 'accurate': 3054, 'main': 3074}
+K,deltas=256,8,22: failures 3061, no result 0, 1136 us/round; ratio to default 1.003 [0.993, 1.012], accurate 1.003 [0.993, 1.013], main 0.995 [0.984, 1.006]
+K,deltas=100,6,22: failures 3110, no result 0, 863 us/round; ratio to default 1.022 [1.006, 1.038], accurate 1.022 [1.006, 1.038], main 1.014 [0.998, 1.031]
+K,deltas=100,4,8: failures 3477, no result 0, 819 us/round; ratio to default 1.165 [1.134, 1.196], accurate 1.165 [1.135, 1.196], main 1.156 [1.127, 1.186]
+K,deltas=css:8192,13,22: failures 3204, no result 0, 197 us/round; ratio to default 1.058 [1.030, 1.087], accurate 1.058 [1.030, 1.087], main 1.050 [1.022, 1.077]
+K,deltas=css:256,8,22: failures 3208, no result 0, 136 us/round; ratio to default 1.060 [1.033, 1.089], accurate 1.060 [1.032, 1.089], main 1.052 [1.024, 1.081]
+K,deltas=css:256,6,22: failures 3206, no result 0, 128 us/round; ratio to default 1.059 [1.030, 1.088], accurate 1.059 [1.030, 1.087], main 1.051 [1.023, 1.079]
+d7 10000 shots; failures {'default': 666, 'accurate': 685, 'main': 694}
+K,deltas=css:8192,13,22: failures 740, no result 0, 660 us/round; ratio to default 1.121 [1.057, 1.186], accurate 1.087 [1.027, 1.148], main 1.072 [1.010, 1.135]
+K,deltas=css:256,8,22: failures 744, no result 0, 399 us/round; ratio to default 1.127 [1.065, 1.194], accurate 1.093 [1.035, 1.159], main 1.078 [1.019, 1.143]
+K,deltas=css:256,6,22: failures 750, no result 0, 375 us/round; ratio to default 1.137 [1.071, 1.206], accurate 1.102 [1.039, 1.168], main 1.087 [1.024, 1.155]
+d7 10000 shots; failures {'default': 666, 'accurate': 685, 'main': 694}
+K,deltas=1024,10,22: failures 670, no result 0, 3399 us/round; ratio to default 1.007 [0.989, 1.024], accurate 0.976 [0.949, 1.004], main 0.963 [0.930, 0.997]
+d5 24000 shots; failures {'default': 3054, 'accurate': 3054, 'main': 3074}
+K,deltas=1024,10,22: failures 3045, no result 0, 1267 us/round; ratio to default 0.997 [0.991, 1.002], accurate 0.997 [0.989, 1.004], main 0.989 [0.979, 0.999]
+d7 10000 shots; failures {'default': 666, 'accurate': 685, 'main': 694}
+K,deltas=256,8,22,1: failures 698, no result 0, 2095 us/round; ratio to default 1.052 [1.019, 1.088], accurate 1.020 [0.984, 1.058], main 1.006 [0.969, 1.046]
+d5 24000 shots; failures {'default': 3054, 'accurate': 3054, 'main': 3074}
+K,deltas=256,8,22,1: failures 3070, no result 0, 824 us/round; ratio to default 1.006 [0.996, 1.016], accurate 1.006 [0.996, 1.016], main 0.998 [0.987, 1.010]
+
+TIMING, one core, nothing else running, same shots for all
+d7 main                  83 us/round (standard error 3, 200 shots)
+d7 accurate             168 us/round (standard error 7, 200 shots)
+d7 8192,13,22          8765 us/round (standard error 270, 200 shots)
+d7 1024,10,22          3338 us/round (standard error 60, 200 shots)
+d7 256,8,22            2351 us/round (standard error 17, 200 shots)
+d7 256,8,22,1          1957 us/round (standard error 15, 200 shots)
+d7 100,6,22            1973 us/round (standard error 6, 200 shots)
+d7 100,4,8             1841 us/round (standard error 4, 200 shots)
+d7 css:8192,13,22       609 us/round (standard error 7, 200 shots)
+d7 css:256,8,22         397 us/round (standard error 2, 200 shots)
+d7 css:256,6,22         373 us/round (standard error 2, 200 shots)
+d5 main                  37 us/round (standard error 1, 320 shots)
+d5 accurate              76 us/round (standard error 4, 320 shots)
+d5 8192,13,22          2164 us/round (standard error 44, 320 shots)
+d5 1024,10,22          1124 us/round (standard error 11, 320 shots)
+d5 256,8,22             907 us/round (standard error 6, 320 shots)
+d5 256,8,22,1           767 us/round (standard error 5, 320 shots)
+d5 100,6,22             811 us/round (standard error 5, 320 shots)
+d5 100,4,8              778 us/round (standard error 6, 320 shots)
+d5 css:8192,13,22       201 us/round (standard error 2, 320 shots)
+d5 css:256,8,22         143 us/round (standard error 2, 320 shots)
+d5 css:256,6,22         136 us/round (standard error 2, 320 shots)
+our decoder alone, more shots
+d7 main      86 us/round, 2000 shots; per experiment [87, 84]
+d7 accurate  186 us/round, 2000 shots; per experiment [184, 189]
+d5 main      38 us/round, 4000 shots; per experiment [32, 29, 33, 33, 47, 51, 36, 43]
+d5 accurate  79 us/round, 4000 shots; per experiment [63, 57, 69, 65, 101, 110, 77, 90]
