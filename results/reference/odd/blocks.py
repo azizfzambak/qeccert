@@ -1,4 +1,4 @@
-"""python blocks.py   the test of test.py without independence of neighbouring shots (added after a review, after all results were known)
+"""python blocks.py   the test of test.py without independence of neighbouring shots (added after all results were known)
 
 Consecutive odd shots are joined into blocks. The expected excess of a block, failures minus proven upper limits, is at most 0 if every
 single shot follows the model, also if shots within a block depend on each other (linearity). If different blocks are independent, a one-sided t-test over the blocks
