@@ -39,5 +39,6 @@ references:
         given-names: Aziz F.
         affiliation: Middle East Technical University
         orcid: "https://orcid.org/0000-0003-2905-1218"
+    journal: Zenodo
     year: 2027
-    url: "https://github.com/azizfzambak/qeccert"
+    doi: 10.5281/zenodo.25859497

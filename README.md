@@ -148,7 +148,8 @@ This project was developed by Aziz F. Zambak together with Claude (Anthropic); s
    [doi:10.5281/zenodo.25614010](https://doi.org/10.5281/zenodo.25614010). PDF in `paper/main.pdf`, code of this paper: tag `v0.4.2`.
 2. A. F. Zambak, *Certified decision regions: sound and complete certificates for logical-class decisions under uncertain error models*,
    Zenodo (2026), [doi:10.5281/zenodo.25614371](https://doi.org/10.5281/zenodo.25614371). PDF in `paper2/main.pdf`, code of this paper: tag `v0.5.0`.
-3. A. F. Zambak, *Certified reference decisions for testing surface-code decoders on hardware data*. Preprint, 2027. PDF in `paper3/main.pdf`, code of this paper: tag `v0.6.0`.
+3. A. F. Zambak, *Certified reference decisions for testing surface-code decoders on hardware data*,
+   Zenodo (2027), [doi:10.5281/zenodo.25859497](https://doi.org/10.5281/zenodo.25859497). PDF in `paper3/main.pdf`, code of this paper: tag `v0.6.0`.
    Method in `lean/QecCert/PrunedMass.lean`, proven program in [`lean/recheck/`](lean/recheck/README.md), tool and data set in [`reference/`](reference/README.md), raw results in [`results/reference/`](results/reference/README.md).
 
 ## License
