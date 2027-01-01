@@ -16,7 +16,7 @@ from qecref import Certificates, compare
 HERE = Path(__file__).resolve().parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE
 DATA, RES = HERE.parent / "reference/dataset", HERE.parent / "results/reference"
-num = lambda x: f"{x:,}".replace(",", r"\,")
+num = lambda x: f"{x:,}".replace(",", "{,}")
 macro = {}
 
 
@@ -231,7 +231,11 @@ macro |= dict(OddShots=num(v["shots"]), OddOpen=num(int(v["open"])), OddFail=num
               OddOver=f"{100 * (v['failures'] / v['upper'] - 1):.0f}", OddZ=f"{z:.1f}", OddAbove=sum(int(l[7]) > float(l[5]) for l in ex), OddNoFail=num(int(no[3])), OddNoHigh=num(math.ceil(float(no[5]))),
               OddNoP=sci(float(no[7])), OddBlock=num(bl[1]), OddRatio=f"{bl[0]:.2f}", OddZDrift=f"{z / math.sqrt(max(bl[0], 1)):.1f}")
 macro["OddHours"] = f"{sum(float(l[4]) for l in R if len(l) > 2 and l[2] == 'core'):.0f}"
-table("odd", [["below 0.001" if a == "0" else "above 0.3" if float(b) > 1 else f"{a} to {b}", num(int(n)), q, u, num(int(f)), f"{int(f) / float(q):.2f}"] for _, a, b, _, n, _, q, _, u, _, f in (l for l in R if l[0] == "risk")])
+table("odd", [["below 0.001" if a == "0" else "above 0.3" if float(b) > 1 else f"{a} to {b}", num(int(n)), num(float(q)), num(float(u)), num(int(f)), f"{int(f) / float(q):.2f}"] for _, a, b, _, n, _, q, _, u, _, f in (l for l in R if l[0] == "risk")])
+
+B = {int(l.split()[1]): l.split() for l in (RES / "odd/result_blocks.txt").read_text().splitlines()}
+macro |= dict(BlockPa=sci(float(B[1000][12])), BlockPb=sci(float(B[5000][12])), BlockPc=sci(float(B[10000][12])), BlockPos=B[10000][14], BlockN=B[10000][3])
+assert B[25000][14] == B[25000][3] == "16"
 
 # ---- exact contraction
 viol = agree = shots = 0
@@ -272,6 +276,8 @@ for d, w in ((5, "Five"), (7, "Seven")):
         assert c.decision[i] == done[n, i][0]
     t = np.array([x[2] for x in v.values()] or [0])
     macro |= {f"Lean{w}": num(len(ok)), f"LeanTried{w}": num(len(v)), f"LeanMed{w}": f"{np.median(t):.1f}", f"LeanMean{w}": f"{t.mean():.1f}", f"LeanHours{w}": f"{t.sum() / 3600:.1f}"}
+
+macro["LeanRestSeven"] = num(int(cert[7].certified.sum()) - sum(k[0][1] == "7" and x[1] for k, x in done.items()))
 
 # ---- risk limits proven in Lean
 low5 = {(e.name, int(i)): l for e, c, k in zip(sets[5], certs[5], range(8)) for i, l in zip(c.shot, low[1000 * k:1000 * k + 1000])}

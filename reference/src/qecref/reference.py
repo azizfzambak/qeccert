@@ -93,7 +93,9 @@ def _row(shot, out):
     z, d = out[:2], out[2:4]
     if not (z + d).any():
         return shot, "impossible", 0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, int(out[5]), float(out[6])
-    low, high = z * (1 - 2 * MARGIN), (z + d) * (1 + 2 * MARGIN)      # wide enough for the rounding of these lines, too
+    if not np.isfinite(z + d).all():                                  # numbers too large for the format: nothing is known
+        return shot, "open", int(z[1] > z[0]), 0.0, 1.0, *map(float, z), *map(float, d), int(out[5]), float(out[6])
+    low, high = np.where(out[7:9] > 0, z, 0) * (1 - 2 * MARGIN), (z + d) * (1 + 2 * MARGIN)      # wide enough for the rounding of these lines, too
     p1_low = float(low[1] / (low[1] + high[0])) if low[1] > 0 else 0.0
     p1_high = float(high[1] / (high[1] + low[0])) if high[1] > 0 else 0.0
     return (shot, "certified" if out[4] else "open", int(z[1] > z[0]), p1_low * (1 - 1e-12), min(1.0, p1_high * (1 + 1e-12)),

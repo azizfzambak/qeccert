@@ -152,6 +152,17 @@ def test_several_observables():
                 assert Fraction(c.p1_low[i]) <= w[1] / sum(w) <= Fraction(c.p1_high[i])
 
 
+@pytest.mark.parametrize("n", [60, 95, 104, 107, 110, 400])
+def test_weights_too_small_for_the_number_format(n):
+    """One factor of about 1e-3 per detector: from n = 104 on the class weights are below the normal numbers and lose digits."""
+    dem = stim.DetectorErrorModel("\n".join(f"error(0.001) D{v}\nerror(0.0001) D{v} L0" for v in range(n)))
+    c = Reference(dem).certify(np.ones((1, n), np.uint8), effort="quick")
+    a, b = (Fraction(p) / (1 - Fraction(p)) for p in (.001, .0001))
+    p1 = (1 - ((a - b) / (a + b)) ** n) / 2
+    assert Fraction(c.p1_low[0]) <= p1 <= Fraction(c.p1_high[0])
+    assert (c.status[0] == "certified") == (n == 60) and (c.p1_low[0] == 0) == (n > 60)
+
+
 def test_a_tie_is_never_certified():
     c = Reference(stim.DetectorErrorModel("error(0.1) D0\nerror(0.1) D0 L0")).certify([[1], [0]])
     assert list(c.status) == ["open", "certified"] and c.p1_low[0] < .5 < c.p1_high[0]

@@ -91,6 +91,8 @@ data and gives no proof. `--setting main` is about twice as fast as the default 
 
 ## Limits
 
+- Class weights below about 1e-250 (shots with very many detection events) are too close to the limits of the number format: such a shot stays
+  `open`, with probability limits 0 and 1.
 - At most 127 detectors open at the same time: surface codes with full circuit noise up to about distance 9.
 - Effort grows fast with distance, length and noise. On Google's distance-7 chip data with 10 cycles about 97 % of the shots are certified, half of them
   within 1.5 seconds; with 30 cycles about 70 %, in minutes per shot.

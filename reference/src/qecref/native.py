@@ -52,8 +52,8 @@ class Handle:
 
 
 def certify(handle, fired, stages):
-    """One shot. Returns kept mass 0, 1, charge 0, 1, certified, stages used, seconds."""
-    out, text = np.empty(7), ctypes.create_string_buffer(300)
+    """One shot. Returns kept mass 0, 1, charge 0, 1, certified, stages used, seconds, and whether mass 0, 1 may serve as lower bounds."""
+    out, text = np.empty(9), ctypes.create_string_buffer(300)
     if LIB.qecref_certify(handle.pointer, fired.ctypes.data, stages.ctypes.data, len(stages), out.ctypes.data, text, len(text)):
         raise RuntimeError(text.value.decode())
     return out

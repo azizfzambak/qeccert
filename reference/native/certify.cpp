@@ -6,7 +6,8 @@
 // on; before that the larger of its two values is used. Both only increase g. Several sets, the smallest g counts.
 // A decision is certified if the kept mass of one class exceeds the kept mass plus the charge of the other.
 // Rounding: every operation is rounded up, so table entries, charges and upper bounds are safe. A kept mass is too
-// large by a relative error below MARGIN, which is removed before it is used as a lower bound.
+// large by a relative error below MARGIN, which is removed before it is used as a lower bound. That holds while masses
+// are normal numbers; products below 2^-1022 are off by up to 2^-1074 each, so a kept mass counts only above Model::least.
 //
 // Which parities to track (sampling), how far to prune and the sequence of stages only affect time and tightness.
 // The method is proven in exact arithmetic in lean/QecCert/PrunedMass.lean; this program and its rounding are not.
@@ -48,6 +49,7 @@ struct Model {
     std::vector<Key> open, close;                             // slots in use during step v; slot of detector v
     std::vector<std::array<int, SLOTS>> owner;                // detector of each slot during step v
     std::vector<int> from;                                    // step in which a detector is opened
+    double least = 1e-250;                                    // smallest kept mass that may serve as a lower bound
 
     // Detectors are numbered in the order in which they are tested.
     Model(int detectors, int mechanisms, const uint8_t* logical, const double* p, const int32_t* begin, const int32_t* at) : n(detectors) {
@@ -67,6 +69,11 @@ struct Model {
             for (int u : e.at) from[u] = std::min(from[u], e.at[0]);
             first[e.at[0]].push_back(e);
         }
+        // At most 2^45 products (2^26 states, 2^19 mechanisms), each off by at most 2^-1074 if it underflows, and each such error
+        // reaches the end times at most the product of all 1 + odds = 2^growth. Together below 2^-32 of a mass above 2^(growth - 997).
+        double growth = 1;
+        for (int i = 0; i < mechanisms; i++) growth -= std::log2(1 - p[i]) * (1 + 1e-9);
+        least = growth > 1900 ? INFINITY : std::max(least, std::ldexp(1.0, int(std::ceil(growth)) - 997));
         flips.resize(n); open.resize(n); close.resize(n); owner.resize(n);
         std::vector<int> slot(n, -1);
         std::array<int, SLOTS> now;
@@ -442,7 +449,7 @@ Result forward(const Model& M, const std::vector<char>& fired, std::vector<Relax
     auto charge = [&](double mass, const std::array<double, 2>& g) { out.charge[0] += mass * g[0]; out.charge[1] += mass * g[1]; };
     for (int v = 0; v < M.n; v++) {
         if (v % SEGMENT == 0) for (Relaxation& r : R) r.load_segment(v, KEEP);
-        for (int j = 0; j < S; j++) { unit[j] = std::ldexp(1.0, -R[j].scale[v]); for (State& s : list) s.q[j] = uint32_t(pext(s.key, R[j].mask[v])); }
+        for (int j = 0; j < S; j++) { unit[j] = std::ldexp(1.0, -std::min(R[j].scale[v], 1000)); for (State& s : list) s.q[j] = uint32_t(pext(s.key, R[j].mask[v])); }
         auto reindex = [&] { index.clear(); for (uint32_t i = 0; i < list.size(); i++) index.find_or_insert(list[i].key, i); };
         auto prune = [&](int position) {
             for (int j = 0; j < S; j++) { P[j] = R[j].at[v][position].data(); if (R[j].weighted) W[j] = &R[j].wat[v][position]; }
@@ -509,7 +516,7 @@ void check_rounding() {
     for (float v : y) if (!(v > 1)) throw Error("the vector unit does not round upwards");
 }
 
-struct Outcome { double mass[2], charge[2]; int certified, stage; double time; };
+struct Outcome { double mass[2], charge[2]; int certified, stage; double time; int solid[2]; };
 
 Outcome certify(const Model& M, const std::vector<char>& fired, const std::vector<Stage>& stages) {
     std::vector<Relaxation> R;
@@ -541,10 +548,10 @@ Outcome certify(const Model& M, const std::vector<char>& fired, const std::vecto
         const int best = r.z[1] > r.z[0];
         const double other = r.z[1 - best] + r.charge[1 - best];
         const double low = -((-r.z[best]) * (1 - MARGIN));    // rounded down
-        if (r.z[best] > 1e-250 && low > other * (1 + MARGIN)) { out.certified = 1; break; }
+        if (r.z[best] > M.least && low > other * (1 + MARGIN)) { out.certified = 1; break; }
         if (g.bits >= 18 && other > 300 * r.z[best]) break;   // out of reach of the next stage
     }
-    for (int l : {0, 1}) { out.mass[l] = r.z[l]; out.charge[l] = r.charge[l]; }
+    for (int l : {0, 1}) { out.mass[l] = r.z[l]; out.charge[l] = r.charge[l]; out.solid[l] = r.z[l] > M.least; }
     out.time = seconds() - begin;
     return out;
 }
@@ -564,7 +571,8 @@ EXPORT void* qecref_model(int detectors, int mechanisms, const uint8_t* logical,
 EXPORT void qecref_free_model(void* model) { delete static_cast<Model*>(model); }
 
 // fired: one byte per detector. stages: rows of five numbers "bits, sets, states, pruning level, selection rounds".
-// result: kept mass of class 0 and 1, charge of class 0 and 1, certified, stages used, seconds. Returns 0 if all went well.
+// result: kept mass of class 0 and 1, charge of class 0 and 1, certified, stages used, seconds, and for class 0 and 1 whether
+// the kept mass is large enough to serve as a lower bound. Returns 0 if all went well.
 EXPORT int qecref_certify(const void* model, const uint8_t* fired, const double* stages, int count, double* result, char* error, int size) {
     try {
         FloatState state(true);
@@ -578,8 +586,8 @@ EXPORT int qecref_certify(const void* model, const uint8_t* fired, const double*
         }
         if (plan.empty()) throw Error("no stages");
         const Outcome r = certify(M, {fired, fired + M.n}, plan);
-        const double row[7] = {r.mass[0], r.mass[1], r.charge[0], r.charge[1], double(r.certified), double(r.stage), r.time};
-        std::copy(row, row + 7, result);
+        const double row[9] = {r.mass[0], r.mass[1], r.charge[0], r.charge[1], double(r.certified), double(r.stage), r.time, double(r.solid[0]), double(r.solid[1])};
+        std::copy(row, row + 9, result);
         return 0;
     } catch (const std::exception& e) { report(error, size, e.what()); return 1; }
 }
