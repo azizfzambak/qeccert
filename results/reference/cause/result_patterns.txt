@@ -1,0 +1,24 @@
+
+null d5: 8 experiments, 400000 shots; mean logical sign of the shots 0.300
+  Q                                  shots decoded  14511 | own samples   8255 | sign 0.302
+  floor and noisy detectors          shots decoded   8406 | own samples   8211 | sign 0.298
+  missing patterns added, 4 s.e.     shots decoded   8414 | own samples   8211 | sign 0.299 | decoded with the model before 8209: adds -2 +- 128; gap 195 | patterns 0
+  missing patterns added, 3 s.e.     shots decoded   8435 | own samples   8164 | sign 0.301 | decoded with the model before 8163: adds -48 +- 128; gap 195 | patterns 7
+
+steps2 d3: 10 experiments, 500000 shots; mean logical sign of the shots 0.437
+  Q                                  shots decoded  40880 | own samples  27298 | sign 0.483
+  floor and noisy detectors          shots decoded  39372 | own samples  26684 | sign 0.483
+  missing patterns added, 4 s.e.     shots decoded  40022 | own samples  32605 | sign 0.467 | decoded with the model before 32162: adds 5478 +- 243; gap 12688 | patterns 37
+  missing patterns added, 3 s.e.     shots decoded  40550 | own samples  34763 | sign 0.466 | decoded with the model before 33926: adds 7242 +- 246; gap 12688 | patterns 79
+
+steps2 d5: 8 experiments, 400000 shots; mean logical sign of the shots 0.266
+  Q                                  shots decoded  14511 | own samples   8255 | sign 0.302
+  floor and noisy detectors          shots decoded  14377 | own samples   8157 | sign 0.299
+  missing patterns added, 4 s.e.     shots decoded  14774 | own samples  10142 | sign 0.285 | decoded with the model before 10060: adds 1903 +- 135; gap 6220 | patterns 104
+  missing patterns added, 3 s.e.     shots decoded  14852 | own samples  11184 | sign 0.280 | decoded with the model before 10937: adds 2780 +- 138; gap 6220 | patterns 243
+
+steps2 d7: 2 experiments, 100000 shots; mean logical sign of the shots 0.181
+  Q                                  shots decoded   1656 | own samples    728 | sign 0.201
+  floor and noisy detectors          shots decoded   1661 | own samples    728 | sign 0.202
+  missing patterns added, 4 s.e.     shots decoded   1778 | own samples    965 | sign 0.192 | decoded with the model before 951: adds 223 +- 41; gap 933 | patterns 220
+  missing patterns added, 3 s.e.     shots decoded   1760 | own samples   1101 | sign 0.190 | decoded with the model before 1060: adds 332 +- 42; gap 933 | patterns 506

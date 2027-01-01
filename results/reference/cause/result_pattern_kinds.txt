@@ -1,0 +1,30 @@
+(3, 'both types', 'two rounds') 579 sum of theta/2 per round x1e4: 319.7 largest 33.9
+(4, 'both types', 'two rounds') 453 sum of theta/2 per round x1e4: 161.9 largest 12.9
+(2, 'both types', 'two rounds') 138 sum of theta/2 per round x1e4: 139.7 largest 46.7
+(3, 'one type', 'two rounds') 210 sum of theta/2 per round x1e4: 138.0 largest 20.8
+(2, 'one type', 'one round') 85 sum of theta/2 per round x1e4: 74.1 largest 32.6
+(2, 'one type', 'two rounds') 74 sum of theta/2 per round x1e4: 62.5 largest 25.2
+(3, 'both types', 'one round') 47 sum of theta/2 per round x1e4: 25.8 largest 20.1
+(4, 'one type', 'two rounds') 48 sum of theta/2 per round x1e4: 19.3 largest 14.5
+(2, 'both types', 'one round') 7 sum of theta/2 per round x1e4: 3.8 largest 10.2
+(4, 'both types', 'one round') 14 sum of theta/2 per round x1e4: 3.6 largest 6.2
+(3, 'one type', 'one round') 8 sum of theta/2 per round x1e4: 2.9 largest 9.7
+(4, 'one type', 'one round') 1 sum of theta/2 per round x1e4: 0.3 largest 5.0
+q4_7 139 137 in both 79
+q6_5 139 161 in both 72
+q6_9 158 210 in both 106
+q8_7 154 124 in both 77
+d5_at_q6_9_Z ((9, 9, 0), (10, 8, 1)) 46.7e-4
+d5_at_q6_9_Z ((8, 8, 1), (9, 9, 0)) 44.7e-4
+d5_at_q6_9_X ((9, 9, 0), (10, 8, 1)) 40.3e-4
+d5_at_q6_9_Z ((9, 9, 0), (10, 8, 0), (10, 8, 1)) 32.8e-4
+d5_at_q8_7_Z ((6, 10, 0), (8, 8, 0)) 32.6e-4
+d5_at_q6_9_X ((8, 8, 1), (9, 9, 0)) 32.4e-4
+d5_at_q8_7_X ((6, 10, 0), (8, 8, 0)) 30.2e-4
+d5_at_q6_9_Z ((7, 11, 0), (9, 9, 0)) 29.0e-4
+d5_at_q6_9_Z ((9, 9, 0), (9, 9, 1), (10, 8, 1)) 28.6e-4
+d5_at_q6_9_Z ((3, 9, 1), (4, 10, 0)) 28.2e-4
+d5_at_q6_9_X ((7, 11, 0), (9, 9, 0)) 27.3e-4
+d5_at_q6_9_Z ((8, 10, 0), (9, 9, 1)) 26.5e-4
+d5_at_q6_9_Z ((6, 12, 0), (7, 11, 1)) 25.3e-4
+d5_at_q6_9_X ((9, 9, 0), (9, 9, 1), (10, 8, 1)) 24.2e-4

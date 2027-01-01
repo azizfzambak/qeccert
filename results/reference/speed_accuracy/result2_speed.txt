@@ -1,0 +1,18 @@
+d5 r50 corr matching 2.1 us/round
+d5 r50 main mean 34 median 27 p99 139 us/round |  updates 104920, mechanisms kept 1588 of 20039, segments 165.3, run again 0.13
+d5 r50 accurate mean 79 median 55 p99 430 us/round |  updates 231770, mechanisms kept 1588 of 20039, segments 106.0, run again 0.16
+d5 r50 guided whole 1865 us/round wall, 1861 CPU (20 shots)
+d5 r50 guided css 218 us/round wall, 217 CPU (200 shots)
+d5 r50 tesseract 2956 us/round (20 shots)
+d7 r50 corr matching 8.5 us/round
+d7 r50 main mean 122 median 104 p99 438 us/round |  updates 279465, mechanisms kept 3592 of 43657, segments 220.3, run again 0.10
+d7 r50 accurate mean 189 median 150 p99 835 us/round |  updates 625210, mechanisms kept 3587 of 43657, segments 137.1, run again 0.13
+d7 r50 guided whole 7411 us/round wall, 7409 CPU (8 shots)
+d7 r50 guided css 632 us/round wall, 631 CPU (80 shots)
+d7 r50 tesseract 19547 us/round (5 shots)
+d5 r90 corr matching 3.5 us/round
+d5 r90 main mean 42 median 34 p99 134 us/round |  updates 232855, mechanisms kept 3081 of 36359, segments 282.3, run again 0.35
+d5 r90 accurate mean 85 median 61 p99 282 us/round |  updates 532791, mechanisms kept 3081 of 36359, segments 175.0, run again 0.44
+d7 r90 corr matching 7.2 us/round
+d7 r90 main mean 109 median 98 p99 304 us/round |  updates 503478, mechanisms kept 6510 of 79177, segments 381.1, run again 0.19
+d7 r90 accurate mean 213 median 156 p99 722 us/round |  updates 1244351, mechanisms kept 6567 of 79177, segments 232.7, run again 0.23

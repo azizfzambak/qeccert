@@ -1,0 +1,8 @@
+d5_at_q4_7_X_r10 206 first 304.0 s, second 292.0 s, sum q 22.57
+d5_at_q4_7_Z_r10 209 first 320.0 s, second 318.0 s, sum q 21.635
+d5_at_q6_5_X_r10 293 first 403.0 s, second 480.0 s, sum q 26.774
+d5_at_q6_5_Z_r10 249 first 351.0 s, second 427.0 s, sum q 20.765
+d5_at_q6_9_X_r10 365 first 506.0 s, second 552.0 s, sum q 32.739
+d5_at_q6_9_Z_r10 378 first 375.0 s, second 694.0 s, sum q 31.593
+d5_at_q8_7_X_r10 411 first 395.0 s, second 702.0 s, sum q 29.202
+d5_at_q8_7_Z_r10 303 first 401.0 s, second 438.0 s, sum q 24.121

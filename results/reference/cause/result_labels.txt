@@ -1,0 +1,34 @@
+kind, lag, pairs | theta of the pair, mean x 1e-4: real, Q | with a logical flip: real, Q, difference (s.e.)
+same place, 1, 192 |   268.7   257.6 |     5.2     3.2   +2.0 (1.0)
+touching, 0, 256 |   364.7   360.7 |    33.8    32.7   +1.1 (0.9)
+touching, 1, 512 |    92.3    77.4 |     6.6     4.4   +2.2 (0.5)
+two apart, diagonal, 0, 224 |    14.1     0.1 |     1.1     0.7   +0.4 (0.6)
+two apart, diagonal, 1, 448 |    23.8    19.4 |     1.3     0.5   +0.8 (0.4)
+two apart, straight, 0, 240 |   252.6   244.3 |    13.3    12.3   +1.0 (0.8)
+two apart, straight, 1, 480 |    44.6    32.4 |     2.8     1.1   +1.6 (0.5)
+largest differences of the part with a logical flip (x 1e-4)
+  q6_5_X (6, 8)-(7, 9) lag 0: pair 282 / 285, with L 136 / 39, 17.9 s.e.
+  q6_5_X (5, 1)-(5, 3) lag 0: pair 204 / 200, with L -26 / 24, 6.1 s.e.
+  q4_7_Z (2, 8)-(3, 9) lag 1: pair 100 / 85, with L 16 / -9, 5.1 s.e.
+  q6_9_X (4, 12)-(5, 11) lag 1: pair 66 / 0, with L 29 / -5, 5.1 s.e.
+  q6_9_Z (2, 10)-(2, 10) lag 1: pair 228 / 233, with L 29 / -8, 5.0 s.e.
+  q8_7_Z (6, 6)-(6, 8) lag 1: pair 120 / 91, with L 27 / -5, 4.4 s.e.
+  q4_7_X (3, 3)-(1, 5) lag 1: pair 3 / -0, with L -7 / 3, 4.4 s.e.
+  q4_7_Z (3, 3)-(3, 3) lag 1: pair 131 / 150, with L 9 / 39, 4.4 s.e.
+  q6_5_Z (6, 2)-(5, 1) lag 1: pair 41 / -2, with L 21 / -5, 4.3 s.e.
+  q6_9_Z (6, 8)-(8, 8) lag 1: pair 27 / 2, with L -22 / 17, 4.2 s.e.
+  q4_7_X (5, 5)-(7, 7) lag 0: pair 10 / -4, with L -20 / 18, 4.1 s.e.
+  q8_7_Z (8, 4)-(10, 6) lag 0: pair 0 / 5, with L -6 / 9, 4.1 s.e.
+  q6_9_X (4, 12)-(6, 12) lag 1: pair 32 / 4, with L 19 / -5, 3.9 s.e.
+  q4_7_Z (3, 5)-(3, 5) lag 1: pair 225 / 198, with L 32 / 2, 3.7 s.e.
+  q8_7_Z (7, 5)-(9, 5) lag 0: pair 246 / 247, with L 23 / -10, 3.7 s.e.
+  q8_7_Z (5, 7)-(6, 8) lag 0: pair 325 / 323, with L 24 / -12, 3.7 s.e.
+  q4_7_Z (3, 3)-(3, 5) lag 0: pair 184 / 218, with L 96 / 125, 3.7 s.e.
+  q6_9_Z (3, 9)-(4, 8) lag 1: pair 40 / -8, with L 23 / -2, 3.6 s.e.
+  q8_7_X (7, 7)-(6, 8) lag 1: pair 158 / 149, with L 24 / -31, 3.6 s.e.
+  q8_7_X (5, 7)-(6, 6) lag 0: pair 418 / 417, with L 68 / 16, 3.5 s.e.
+  q4_7_Z (5, 7)-(5, 5) lag 1: pair 3 / -5, with L -21 / 1, 3.4 s.e.
+  q6_5_X (4, 4)-(4, 6) lag 0: pair 209 / 194, with L -26 / 9, 3.4 s.e.
+  q6_9_X (5, 9)-(6, 8) lag 1: pair 15 / -1, with L 18 / -10, 3.4 s.e.
+  q4_7_Z (3, 5)-(3, 7) lag 0: pair 194 / 160, with L 13 / -9, 3.4 s.e.
+  q4_7_Z (1, 5)-(3, 7) lag 0: pair 13 / -2, with L 9 / -0, 3.4 s.e.

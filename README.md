@@ -119,6 +119,7 @@ python paper/tables.py && cd paper && pdflatex main && pdflatex main    # same f
 - `lean/QecCert/Real.lean`, `Quantize.lean`: from integer weights to real weights.
 - `lean/QecCert/RobustExec.lean`, `Robust.lean`: ranges of weights, executable part and proofs. `PathExec.lean`, `Path.lean`: paths of models.
 - `lean/QecCert/Regions.lean`, `BranchExec.lean`, `Branch.lean`, `BranchExample.lean`: decision regions and branch certificates (second paper, `paper2/`).
+- `lean/QecCert/PrunedMass.lean`, `lean/recheck/`: bounds on pruned class sums, and a program with a proof that decides which logical class is more likely and bounds the risk (third paper, `paper3/`).
 - `lean/QecCert/Farkas.lean`, `ConeExec.lean`, `Cone.lean`, `ConeExample.lean`: sets that finitely many models generate, proof and refutation. `FanoExample.lean`: one fixed model that needs two leaves. `LowerBound.lean`: boxes that need exponentially large trees.
   `HybridExec.lean`, `Hybrid.lean`, `ChainShort.lean`: rerouting leaves, and their linear size on the same boxes. `Cells.lean`: finite covers by rational cells and the chain of margins.
 - `lean/QecCert/Example.lean`: a worked example in the Lean kernel. `Audit.lean`: axiom and override audit, part of the build.
@@ -131,7 +132,7 @@ python paper/tables.py && cd paper && pdflatex main && pdflatex main    # same f
   `hardware_other.py` (IBM Nighthawk), `robust.py`, `radius.py`, `path.py`, `branch.py`, `reroute.py`, `span.py`, `hyper_branch.py`, `ibm_repetition.py` (ranges of models), `hyper.py`, `hyper_audit.py`, `colour_recheck.py`, `multi.py` (beyond
   matching), `pm_duals.py`, `collect.py`.
 - `theory/`: small-case checks of the statements that are proven on paper. `scripts/verify.py`: everything in one command.
-- `results/`: raw results. `paper/`, `paper2/`: the papers and the scripts that build their tables.
+- `results/`: raw results. `paper/`, `paper2/`, `paper3/`: the papers and the scripts that build their tables.
 
 ## Limits
 
@@ -147,8 +148,10 @@ This project was developed by Aziz F. Zambak together with Claude (Anthropic); s
    [doi:10.5281/zenodo.25614010](https://doi.org/10.5281/zenodo.25614010). PDF in `paper/main.pdf`, code of this paper: tag `v0.4.2`.
 2. A. F. Zambak, *Certified decision regions: sound and complete certificates for logical-class decisions under uncertain error models*,
    Zenodo (2026), [doi:10.5281/zenodo.25614371](https://doi.org/10.5281/zenodo.25614371). PDF in `paper2/main.pdf`, code of this paper: tag `v0.5.0`.
+3. A. F. Zambak, *Certified reference decisions for testing surface-code decoders on hardware data*. Draft, not yet on Zenodo. PDF in `paper3/main.pdf`.
+   Method in `lean/QecCert/PrunedMass.lean`, proven program in [`lean/recheck/`](lean/recheck/README.md), tool and data set in [`reference/`](reference/README.md), raw results in [`results/reference/`](results/reference/README.md).
 
 ## License
 
-Code: Apache License 2.0 (`LICENSE`). Papers (`paper/`, `paper2/`): CC BY 4.0. The hardware data are not included, except for the
+Code: Apache License 2.0 (`LICENSE`). Papers (`paper/`, `paper2/`, `paper3/`): CC BY 4.0. The hardware data are not included, except for the
 shots in `reference/dataset/`, which are derived from Google Quantum AI's data (doi:10.5281/zenodo.13273331) and under CC BY 4.0.

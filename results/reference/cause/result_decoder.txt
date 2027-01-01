@@ -1,0 +1,8 @@
+d5_at_q4_7_X_r10 4 failures before 1322 with the patterns 1331 only old 99 only new 108
+d5_at_q4_7_Z_r10 4 failures before 1108 with the patterns 1119 only old 100 only new 111
+d5_at_q6_5_X_r10 4 failures before 1551 with the patterns 1526 only old 160 only new 135
+d5_at_q6_5_Z_r10 4 failures before 1065 with the patterns 1047 only old 112 only new 94
+d5_at_q6_9_X_r10 4 failures before 1648 with the patterns 1618 only old 205 only new 175
+d5_at_q6_9_Z_r10 4 failures before 1525 with the patterns 1521 only old 198 only new 194
+d5_at_q8_7_X_r10 4 failures before 1696 with the patterns 1672 only old 169 only new 145
+d5_at_q8_7_Z_r10 4 failures before 1442 with the patterns 1450 only old 142 only new 150

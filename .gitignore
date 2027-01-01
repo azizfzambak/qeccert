@@ -11,3 +11,8 @@ build/
 *.egg-info/
 reference/src/qecref/core_*
 reference/dist/
+lean/recheck/recheck
+lean/recheck/hints
+lean/recheck/*.olean
+lean/recheck/*.ilean
+lean/recheck/*.c

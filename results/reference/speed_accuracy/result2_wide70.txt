@@ -1,0 +1,12 @@
+== accurate vs wide, 70
+d7 70 cycles, 40000 shots: failures ours 3764 (9.410 %), reference 3905 (9.763 %)
+d7 RATIO ours / other model: 0.960 [0.942, 0.978]
+== main vs wide, 70
+d7 70 cycles, 40000 shots: failures ours 3905 (9.763 %), reference 3905 (9.763 %)
+d7 RATIO ours / other model: 1.001 [0.982, 1.020]
+== accurate vs wide, 70
+d5 70 cycles, 80000 shots: failures ours 14694 (18.367 %), reference 14793 (18.491 %)
+d5 RATIO ours / other model: 0.992 [0.984, 0.999]
+== main vs wide, 70
+d5 70 cycles, 80000 shots: failures ours 14757 (18.446 %), reference 14793 (18.491 %)
+d5 RATIO ours / other model: 0.997 [0.989, 1.005]

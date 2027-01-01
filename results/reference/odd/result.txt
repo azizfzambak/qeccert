@@ -1,0 +1,31 @@
+d5_at_q4_7_X_r10 25000 core hours 4.07 again 2183
+d5_at_q4_7_Z_r10 25000 core hours 3.95 again 2109
+d5_at_q6_5_X_r10 25000 core hours 4.51 again 2743
+d5_at_q6_5_Z_r10 25000 core hours 4.26 again 2302
+d5_at_q6_9_X_r10 25000 core hours 5.71 again 3921
+d5_at_q6_9_Z_r10 25000 core hours 6.02 again 4317
+d5_at_q8_7_X_r10 25000 core hours 5.80 again 4312
+d5_at_q8_7_Z_r10 25000 core hours 5.04 again 3337
+all 200000 shots 8 open 320 failures 5796 lower 4784.17 kept 4863.38 upper 5275.97 p 1.044e-16 sd 62.49
+without-dataset 196008 failures 5664 upper 5165.13 p 8.080e-16
+experiment d5_at_q4_7_X_r10 lower 567.8 upper 608.9 failures 713 p 8.566e-07
+experiment d5_at_q4_7_Z_r10 lower 482.9 upper 521.7 failures 585 p 8.221e-04
+experiment d5_at_q6_5_X_r10 lower 617.7 upper 669.0 failures 755 p 7.602e-05
+experiment d5_at_q6_5_Z_r10 lower 472.5 upper 513.9 failures 536 p 1.363e-01
+experiment d5_at_q6_9_X_r10 lower 662.9 upper 738.3 failures 853 p 7.567e-07
+experiment d5_at_q6_9_Z_r10 lower 696.5 upper 790.4 failures 795 p 4.310e-01
+experiment d5_at_q8_7_X_r10 lower 680.8 upper 764.9 failures 841 p 8.111e-04
+experiment d5_at_q8_7_Z_r10 lower 603.2 upper 668.8 failures 718 p 1.498e-02
+risk 0 0.001 shots 120834 kept 18.8 upper 72.5 failures 54
+risk 0.001 0.01 shots 38098 kept 143.5 upper 207.8 failures 267
+risk 0.01 0.05 shots 20014 kept 471.3 upper 548.8 failures 723
+risk 0.05 0.1 shots 6538 kept 465.8 upper 515.8 failures 613
+risk 0.1 0.2 shots 5824 kept 836.3 upper 893.9 failures 1030
+risk 0.2 0.3 shots 3478 kept 859.4 upper 905.9 failures 928
+risk 0.3 1.01 shots 5214 kept 2068.4 upper 2131.3 failures 2181
+block 4 ratio 1.082 random [1.073, 1.087]
+block 20 ratio 1.084 random [1.059, 1.099]
+block 100 ratio 1.119 random [1.028, 1.122]
+block 500 ratio 1.196 random [0.971, 1.169]
+block 1000 ratio 1.194 random [0.917, 1.205]
+block 5000 ratio 1.116 random [0.671, 1.345]
