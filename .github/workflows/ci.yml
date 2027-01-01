@@ -38,5 +38,7 @@ jobs:
         run: |
           cd lean/recheck
           bash build.sh | tee build.log
-          ! grep -n "sorry" build.log
+          # "!" alone would not stop the step under "bash -e"
+          if grep -n "sorry" build.log; then exit 1; fi
+          test "$(grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]" build.log)" = 2
           python test_recheck.py ./recheck ./hints ../../reference/dataset
